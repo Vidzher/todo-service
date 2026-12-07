@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/Vidzher/todo-service/internal/features/cli/cobra_handler"
+	cli_json_repository "github.com/Vidzher/todo-service/internal/features/cli/repository"
 	"github.com/Vidzher/todo-service/internal/features/cli/task_manager"
 	"github.com/spf13/cobra"
 )
@@ -15,7 +16,8 @@ var (
 )
 
 func main() {
-	manager := task_manager.NewTaskManager(nil)
+	JSONStorage := cli_json_repository.NewJSONRepository("tasks.json")
+	manager := task_manager.NewTaskManager(JSONStorage)
 	handler := cobra_handler.NewCobraHandler(manager)
 
 	rootCmd := &cobra.Command{

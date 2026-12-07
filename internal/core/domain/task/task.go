@@ -4,23 +4,32 @@ import (
 	"time"
 )
 
+type Priority int8
+
+const (
+	Unspecified Priority = iota
+	Low
+	Medium
+	High
+)
+
 type Task struct {
-	ID          string
+	ID          int
 	Title       string
 	IsCompleted bool
 	CreatedAt   time.Time
 	CompletedAt *time.Time
 	Deadline    time.Time
-	Priority    any // high, medium, low
+	Priority    Priority // high, medium, low
 }
 
 func NewTask(
 	title string,
 	deadline time.Time,
-	priority any,
-) *Task {
-	return &Task{
-		ID:          "1",
+	priority Priority,
+) Task {
+	return Task{
+		ID:          0,
 		Title:       title,
 		IsCompleted: false,
 		CreatedAt:   time.Now(),
