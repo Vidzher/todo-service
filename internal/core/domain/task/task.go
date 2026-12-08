@@ -13,6 +13,22 @@ const (
 	High
 )
 
+func (p Priority) IsValid() bool {
+	switch p {
+	case Low:
+		return true
+
+	case Medium:
+		return true
+
+	case High:
+		return true
+
+	default:
+		return false
+	}
+}
+
 type Task struct {
 	ID          int        `json:"id"`
 	Title       string     `json:"title"`
@@ -36,5 +52,27 @@ func NewTask(
 		CompletedAt: nil,
 		Deadline:    deadline,
 		Priority:    priority,
+	}
+}
+
+type ListConfig struct {
+	Col     string
+	Sortdir string
+	Cond    string
+}
+
+type ListOptions func(*ListConfig)
+
+func WithSort(col, dir string) ListOptions {
+	return func(c *ListConfig) {
+		c.Col = col
+		c.Sortdir = dir
+	}
+}
+
+func WithFilter(col, condition string) ListOptions {
+	return func(c *ListConfig) {
+		c.Col = col
+		c.Cond = condition
 	}
 }
