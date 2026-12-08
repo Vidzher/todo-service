@@ -113,7 +113,7 @@ func validateFlags(column, sortdir, cond string) error {
 	if column != "" {
 		switch strings.ToLower(column) {
 		case "completed", "priority", "deadline":
-			return nil
+			break
 
 		default:
 			return fmt.Errorf("unknown value in property `column`: %s", column)
@@ -121,9 +121,10 @@ func validateFlags(column, sortdir, cond string) error {
 	}
 
 	if sortdir != "" {
+		fmt.Println(sortdir)
 		switch strings.ToLower(sortdir) {
 		case "asc", "desc":
-			return nil
+			break
 
 		default:
 			return fmt.Errorf("unknown value in property `sortdir`: %s", sortdir)
