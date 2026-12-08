@@ -11,8 +11,11 @@ import (
 )
 
 var (
-	priority string
-	deadline string
+	priority  string
+	deadline  string
+	col       string
+	direction string
+	condition string
 )
 
 func main() {
@@ -49,6 +52,24 @@ func main() {
 		Short: "All tasks list",
 		RunE:  handler.List,
 	}
+	listCmd.Flags().StringVar(
+		&col,
+		"col",
+		"",
+		"accepts one of the table column to sort/filter by",
+	)
+	listCmd.Flags().StringVar(
+		&direction,
+		"sortdir",
+		"asc",
+		"accepts sort direction(asc, desc)",
+	)
+	listCmd.Flags().StringVar(
+		&condition,
+		"cond",
+		"",
+		"accepts condition for filtering",
+	)
 
 	doneCmd := &cobra.Command{
 		Use:   "done [task id]",

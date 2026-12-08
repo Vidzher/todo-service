@@ -35,7 +35,7 @@ func (t *TaskManager) Add(
 	return nil
 }
 
-func (t *TaskManager) List() ([]domain_task.Task, error) {
+func (t *TaskManager) List(col, sortdir, condition string) ([]domain_task.Task, error) {
 	return t.taskRepo.List()
 }
 
