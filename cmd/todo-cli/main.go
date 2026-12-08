@@ -56,7 +56,7 @@ func main() {
 		&col,
 		"col",
 		"",
-		"accepts one of the table column to sort/filter by",
+		"accepts one of the table column to sort/filter by (completed, priority, deadline)",
 	)
 	listCmd.Flags().StringVar(
 		&direction,

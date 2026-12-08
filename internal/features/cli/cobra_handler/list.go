@@ -14,10 +14,6 @@ func (h *CobraHandler) List(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("task list: %w", err)
 	}
 
-	fmt.Println("Column: ", flags.Column)
-	fmt.Println("Sort direction: ", flags.Sortdir)
-	fmt.Println("Filter condition: ", flags.Condition)
-
 	if err := validateFlags(
 		flags.Column,
 		flags.Sortdir,
@@ -116,7 +112,7 @@ func parseListFlags(cmd *cobra.Command) (struct {
 func validateFlags(column, sortdir, cond string) error {
 	if column != "" {
 		switch strings.ToLower(column) {
-		case "id", "column", "title", "priority", "created", "deadline":
+		case "completed", "priority", "deadline":
 			return nil
 
 		default:

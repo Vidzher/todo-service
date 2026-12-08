@@ -12,7 +12,7 @@ type TaskManager struct {
 
 type TaskRepository interface {
 	Add(task domain_task.Task) error
-	List() ([]domain_task.Task, error)
+	List(col, sortdir, condition *string) ([]domain_task.Task, error)
 	Done(taskID int) error
 	Delete(taskID int) error
 }
@@ -36,7 +36,7 @@ func (t *TaskManager) Add(
 }
 
 func (t *TaskManager) List(col, sortdir, condition string) ([]domain_task.Task, error) {
-	return t.taskRepo.List()
+	return t.taskRepo.List(&col, &sortdir, &condition)
 }
 
 func (t *TaskManager) Done(taskID int) error {

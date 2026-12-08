@@ -23,7 +23,7 @@ func NewJSONRepository(path string) *TaskJSONRepository {
 func (r *TaskJSONRepository) Add(task domain_task.Task) error {
 	var tasks []domain_task.Task
 
-	tasks, err := r.List()
+	tasks, err := r.List(nil, nil, nil)
 	if err != nil {
 		return err
 	}
@@ -42,26 +42,8 @@ func (r *TaskJSONRepository) Add(task domain_task.Task) error {
 	return nil
 }
 
-func (r *TaskJSONRepository) List() ([]domain_task.Task, error) {
-	var tasks []domain_task.Task
-
-	data, err := os.ReadFile(r.filePath)
-	if err != nil {
-		if !errors.Is(err, os.ErrNotExist) {
-			return nil, fmt.Errorf("cannot read file: %s", r.filePath)
-		}
-
-	} else if len(data) > 0 {
-		if err := json.Unmarshal(data, &tasks); err != nil {
-			return nil, fmt.Errorf("unmarshall %s: %w", r.filePath, err)
-		}
-	}
-
-	return tasks, nil
-}
-
 func (r *TaskJSONRepository) Done(taskID int) error {
-	tasks, err := r.List()
+	tasks, err := r.List(nil, nil, nil)
 	if err != nil {
 		return err
 	}
@@ -90,7 +72,7 @@ func (r *TaskJSONRepository) Done(taskID int) error {
 }
 
 func (r *TaskJSONRepository) Delete(taskID int) error {
-	tasks, err := r.List()
+	tasks, err := r.List(nil, nil, nil)
 	if err != nil {
 		return err
 	}

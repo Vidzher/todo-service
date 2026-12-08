@@ -14,13 +14,13 @@ const (
 )
 
 type Task struct {
-	ID          int
-	Title       string
-	IsCompleted bool
-	CreatedAt   time.Time
-	CompletedAt *time.Time
-	Deadline    time.Time
-	Priority    Priority // high, medium, low
+	ID          int        `json:"id"`
+	Title       string     `json:"title"`
+	IsCompleted bool       `json:"completed"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	CompletedAt *time.Time `json:"completedAt"`
+	Deadline    time.Time  `json:"deadline"`
+	Priority    Priority   `json:"priority"`
 }
 
 func NewTask(
