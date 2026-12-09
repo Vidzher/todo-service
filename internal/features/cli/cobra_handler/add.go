@@ -32,13 +32,16 @@ func (h *CobraHandler) Add(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("add task: %w", err)
 	}
 
-	h.manager.Add(title, priority, d)
+	if err := h.manager.Add(title, priority, d); err != nil {
+		return fmt.Errorf("add task: %w", err)
+	}
+
 	return nil
 }
 
 func validateDeadline(deadline string) (time.Time, error) {
 	if len(deadline) == 0 {
-		return time.Time{}, fmt.Errorf("%w: task must have a title", core_errors.ErrInvalidArgs)
+		return time.Time{}, fmt.Errorf("%w: task must have a deadline", core_errors.ErrInvalidArgs)
 	}
 
 	dParsed, err := time.Parse("02-01-2006", deadline)
