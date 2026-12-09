@@ -1,0 +1,49 @@
+package cli_repository_json
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+
+	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
+	"github.com/Vidzher/todo-service/internal/utils"
+)
+
+func (r *TaskJSONRepository) List(opts ...domain_task.ListOptions) ([]domain_task.Task, error) {
+	cfg := &domain_task.ListConfig{}
+	for _, opt := range opts {
+		opt(cfg)
+	}
+
+	var tasks []domain_task.Task
+
+	data, err := os.ReadFile(r.filePath)
+	if err != nil {
+		if !errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("cannot read file: %s", r.filePath)
+		}
+
+	} else if len(data) > 0 {
+		if err := json.Unmarshal(data, &tasks); err != nil {
+			return nil, fmt.Errorf("unmarshall %s: %w", r.filePath, err)
+		}
+	}
+
+	if cfg.Col != "" && cfg.Sortdir != "" {
+		tasks, err = utils.SortTasks(tasks, cfg.Col, cfg.Sortdir)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %s", core_errors.ErrInvalidArgs, err)
+		}
+	}
+
+	if cfg.Col != "" && cfg.Cond != "" {
+		tasks, err = utils.FilterTasks(tasks, cfg.Col, cfg.Cond)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %s", core_errors.ErrInvalidArgs, err)
+		}
+	}
+
+	return tasks, nil
+}
