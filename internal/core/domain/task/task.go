@@ -13,14 +13,30 @@ const (
 	High
 )
 
+func (p Priority) IsValid() bool {
+	switch p {
+	case Low:
+		return true
+
+	case Medium:
+		return true
+
+	case High:
+		return true
+
+	default:
+		return false
+	}
+}
+
 type Task struct {
-	ID          int
-	Title       string
-	IsCompleted bool
-	CreatedAt   time.Time
-	CompletedAt *time.Time
-	Deadline    time.Time
-	Priority    Priority // high, medium, low
+	ID          int        `json:"id"`
+	Title       string     `json:"title"`
+	IsCompleted bool       `json:"completed"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	CompletedAt *time.Time `json:"completedAt"`
+	Deadline    time.Time  `json:"deadline"`
+	Priority    Priority   `json:"priority"`
 }
 
 func NewTask(
@@ -36,5 +52,27 @@ func NewTask(
 		CompletedAt: nil,
 		Deadline:    deadline,
 		Priority:    priority,
+	}
+}
+
+type ListConfig struct {
+	Col     string
+	Sortdir string
+	Cond    string
+}
+
+type ListOptions func(*ListConfig)
+
+func WithSort(col, dir string) ListOptions {
+	return func(c *ListConfig) {
+		c.Col = col
+		c.Sortdir = dir
+	}
+}
+
+func WithFilter(col, condition string) ListOptions {
+	return func(c *ListConfig) {
+		c.Col = col
+		c.Cond = condition
 	}
 }

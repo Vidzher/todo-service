@@ -12,7 +12,7 @@ type TaskManager struct {
 
 type TaskRepository interface {
 	Add(task domain_task.Task) error
-	List() ([]domain_task.Task, error)
+	List(opts ...domain_task.ListOptions) ([]domain_task.Task, error)
 	Done(taskID int) error
 	Delete(taskID int) error
 }
@@ -35,8 +35,12 @@ func (t *TaskManager) Add(
 	return nil
 }
 
-func (t *TaskManager) List() ([]domain_task.Task, error) {
-	return t.taskRepo.List()
+func (t *TaskManager) List(col, sortdir, condition string) ([]domain_task.Task, error) {
+	var opts []domain_task.ListOptions
+	opts = append(opts, domain_task.WithSort(col, sortdir))
+	opts = append(opts, domain_task.WithFilter(col, condition))
+
+	return t.taskRepo.List(opts...)
 }
 
 func (t *TaskManager) Done(taskID int) error {
