@@ -1,7 +1,73 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+
+	"github.com/Vidzher/todo-service/internal/features/cli/cobra_handler"
+	cli_json_repository "github.com/Vidzher/todo-service/internal/features/cli/repository"
+	"github.com/Vidzher/todo-service/internal/features/cli/task_manager"
+	"github.com/spf13/cobra"
+)
+
+var (
+	priority string
+	deadline string
+)
 
 func main() {
-	fmt.Println("Hello, World!")
+	JSONStorage := cli_json_repository.NewJSONRepository("tasks.json")
+	manager := task_manager.NewTaskManager(JSONStorage)
+	handler := cobra_handler.NewCobraHandler(manager)
+
+	rootCmd := &cobra.Command{
+		Use:   "todo-cli",
+		Short: "Personal task-manager",
+	}
+
+	addCmd := &cobra.Command{
+		Use:   "add [title]",
+		Short: "Add a new task",
+		Args:  cobra.MinimumNArgs(1),
+		RunE:  handler.Add,
+	}
+	addCmd.Flags().StringVarP(
+		&priority,
+		"priority",
+		"p",
+		"medium", "task priority (high, medium, low)",
+	)
+	addCmd.Flags().StringVarP(
+		&deadline,
+		"deadline",
+		"d",
+		"", "task deadline (MM-DD-YYYY)",
+	)
+
+	listCmd := &cobra.Command{
+		Use:   "list",
+		Short: "All tasks list",
+		RunE:  handler.List,
+	}
+
+	doneCmd := &cobra.Command{
+		Use:   "done [task id]",
+		Short: "Mark task as completed",
+		Args:  cobra.MinimumNArgs(1),
+		RunE:  handler.Done,
+	}
+
+	deleteCmd := &cobra.Command{
+		Use:   "delete [task id]",
+		Short: "Delete task by it's id",
+		Args:  cobra.MinimumNArgs(1),
+		RunE:  handler.Delete,
+	}
+
+	rootCmd.AddCommand(addCmd, listCmd, doneCmd, deleteCmd)
+
+	if err := rootCmd.Execute(); err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
 }
