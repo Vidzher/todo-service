@@ -7,3 +7,6 @@ build:
 
 test:
 	go test -v ./...
+
+errcheck:
+	errcheck --verbose ./...
