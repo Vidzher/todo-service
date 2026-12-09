@@ -1,4 +1,4 @@
-package cli_json_repository
+package cli_repository_json
 
 import (
 	"errors"

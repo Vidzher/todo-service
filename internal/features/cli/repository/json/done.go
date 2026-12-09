@@ -1,13 +1,13 @@
-package cli_json_repository
+package cli_repository_json
 
 import (
 	"fmt"
-	"slices"
+	"time"
 
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 )
 
-func (r *TaskJSONRepository) Delete(taskID int) error {
+func (r *TaskJSONRepository) Done(taskID int) error {
 	tasks, err := r.List()
 	if err != nil {
 		return err
@@ -16,8 +16,12 @@ func (r *TaskJSONRepository) Delete(taskID int) error {
 	found := false
 	for i, task := range tasks {
 		if task.ID == taskID {
-			tasks = slices.Delete(tasks, i, i+1)
+			now := time.Now()
+			tasks[i].IsCompleted = true
+			tasks[i].CompletedAt = &now
 			found = true
+
+			break
 		}
 	}
 
