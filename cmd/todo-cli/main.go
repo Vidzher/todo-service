@@ -5,7 +5,8 @@ import (
 	"os"
 
 	"github.com/Vidzher/todo-service/internal/features/cli/cobra_handler"
-	cli_json_repository "github.com/Vidzher/todo-service/internal/features/cli/repository"
+	cli_repository_json "github.com/Vidzher/todo-service/internal/features/cli/repository/json"
+	cli_repository_memory "github.com/Vidzher/todo-service/internal/features/cli/repository/memory"
 	"github.com/Vidzher/todo-service/internal/features/cli/task_manager"
 	"github.com/spf13/cobra"
 )
@@ -19,7 +20,11 @@ var (
 )
 
 func main() {
-	JSONStorage := cli_json_repository.NewJSONRepository("tasks.json")
+	// cannot be correctly implemented in this CLI
+	memoryStorage := cli_repository_memory.NewMemoryRepository()
+	_ = memoryStorage
+
+	JSONStorage := cli_repository_json.NewJSONRepository("tasks.json")
 	manager := task_manager.NewTaskManager(JSONStorage)
 	handler := cobra_handler.NewCobraHandler(manager)
 

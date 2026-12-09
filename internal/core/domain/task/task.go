@@ -55,6 +55,17 @@ func NewTask(
 	}
 }
 
+func (t *Task) Clone() Task {
+	clone := t
+
+	if t.CompletedAt != nil {
+		completedAt := *t.CompletedAt
+		clone.CompletedAt = &completedAt
+	}
+
+	return *clone
+}
+
 type ListConfig struct {
 	Col     string
 	Sortdir string
