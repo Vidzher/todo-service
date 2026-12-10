@@ -18,7 +18,7 @@ type Page[T any] struct {
 }
 
 func NewPage[T any](items []T, limit, offset int) (Page[T], error) {
-	if limit < defaultLimit {
+	if limit == 0 {
 		limit = defaultLimit
 	}
 
@@ -26,8 +26,16 @@ func NewPage[T any](items []T, limit, offset int) (Page[T], error) {
 		return Page[T]{}, fmt.Errorf("limit must be in range from 1 to %d", maxLimit)
 	}
 
+	if offset < 0 {
+		return Page[T]{}, fmt.Errorf("offset must be a positive number")
+	}
+
 	left := len(items) - offset
 	end := offset + min(limit, left)
+
+	if offset >= len(items) {
+		return Page[T]{}, nil
+	}
 
 	return Page[T]{
 		Items:   slices.Clone(items[offset:end]),
