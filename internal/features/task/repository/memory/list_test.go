@@ -1,4 +1,4 @@
-package cli_repository_memory
+package task_repository_memory
 
 import (
 	"testing"
@@ -73,7 +73,7 @@ func TestInMemoryList(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			repo := NewMemoryRepository()
+			repo := NewTaskRepository()
 
 			require.NoError(t, repo.Add(c.input))
 

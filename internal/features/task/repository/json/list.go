@@ -1,4 +1,4 @@
-package cli_repository_json
+package task_repository_json
 
 import (
 	"encoding/json"
@@ -11,7 +11,7 @@ import (
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
-func (r *TaskJSONRepository) List(opts ...domain_task.ListOptions) ([]domain_task.Task, error) {
+func (r *TaskRepository) List(opts ...domain_task.ListOptions) ([]domain_task.Task, error) {
 	cfg := &domain_task.ListConfig{}
 	for _, opt := range opts {
 		opt(cfg)

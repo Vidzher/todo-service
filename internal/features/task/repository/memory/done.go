@@ -1,17 +1,19 @@
-package cli_repository_memory
+package task_repository_memory
 
 import (
 	"fmt"
-	"slices"
+	"time"
 
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 )
 
-func (r *TasksMemoryRepository) Delete(taskID int) error {
+func (r *TaskRepository) Done(taskID int) error {
 	found := false
 	for i, task := range r.storage {
 		if task.ID == taskID {
-			r.storage = slices.Delete(r.storage, i, i+1)
+			now := time.Now()
+			r.storage[i].IsCompleted = true
+			r.storage[i].CompletedAt = &now
 			found = true
 
 			break

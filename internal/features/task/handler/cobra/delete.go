@@ -1,4 +1,4 @@
-package cobra_handler
+package task_handler_cobra
 
 import (
 	"fmt"
@@ -7,10 +7,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func (h *CobraHandler) Delete(cmd *cobra.Command, args []string) error {
+func (h *TaskHandler) Delete(cmd *cobra.Command, args []string) error {
 	taskID, err := strconv.Atoi(args[0])
 	if err != nil {
 		return fmt.Errorf("delete task: %w", err)
 	}
-	return h.manager.Delete(taskID)
+	return h.tService.Delete(taskID)
 }

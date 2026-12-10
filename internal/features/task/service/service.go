@@ -1,4 +1,4 @@
-package task_manager
+package task_service
 
 import (
 	"time"
@@ -6,8 +6,8 @@ import (
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 )
 
-type TaskManager struct {
-	taskRepo TaskRepository
+type TaskService struct {
+	tRepo TaskRepository
 }
 
 type TaskRepository interface {
@@ -17,36 +17,36 @@ type TaskRepository interface {
 	Delete(taskID int) error
 }
 
-func NewTaskManager(taskRepo TaskRepository) *TaskManager {
-	return &TaskManager{taskRepo: taskRepo}
+func NewTaskService(tRepo TaskRepository) *TaskService {
+	return &TaskService{tRepo: tRepo}
 }
 
-func (t *TaskManager) Add(
+func (s *TaskService) Add(
 	title string,
 	priority domain_task.Priority,
 	deadline time.Time,
 ) error {
 	task := domain_task.NewTask(title, deadline, priority)
 
-	if err := t.taskRepo.Add(task); err != nil {
+	if err := s.tRepo.Add(task); err != nil {
 		return err
 	}
 
 	return nil
 }
 
-func (t *TaskManager) List(col, sortdir, condition string) ([]domain_task.Task, error) {
+func (s *TaskService) List(col, sortdir, condition string) ([]domain_task.Task, error) {
 	var opts []domain_task.ListOptions
 	opts = append(opts, domain_task.WithSort(col, sortdir))
 	opts = append(opts, domain_task.WithFilter(col, condition))
 
-	return t.taskRepo.List(opts...)
+	return s.tRepo.List(opts...)
 }
 
-func (t *TaskManager) Done(taskID int) error {
-	return t.taskRepo.Done(taskID)
+func (s *TaskService) Done(taskID int) error {
+	return s.tRepo.Done(taskID)
 }
 
-func (t *TaskManager) Delete(taskID int) error {
-	return t.taskRepo.Delete(taskID)
+func (s *TaskService) Delete(taskID int) error {
+	return s.tRepo.Delete(taskID)
 }

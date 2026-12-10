@@ -1,8 +1,8 @@
-package cli_repository_memory
+package task_repository_memory
 
 import domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 
-func (r *TasksMemoryRepository) Add(task domain_task.Task) error {
+func (r *TaskRepository) Add(task domain_task.Task) error {
 	if len(r.storage) == 0 {
 		task.ID = 1
 	} else {

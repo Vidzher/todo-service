@@ -1,4 +1,4 @@
-package cobra_handler
+package task_handler_cobra
 
 import (
 	"errors"
@@ -10,7 +10,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func (h *CobraHandler) List(cmd *cobra.Command, args []string) error {
+func (h *TaskHandler) List(cmd *cobra.Command, args []string) error {
 	flags, err := parseListFlags(cmd)
 	if err != nil {
 		return fmt.Errorf("task list: %w", err)
@@ -23,7 +23,7 @@ func (h *CobraHandler) List(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("task list: %w", err)
 	}
 
-	tasks, err := h.manager.List(
+	tasks, err := h.tService.List(
 		flags.Column,
 		flags.Sortdir,
 		flags.Condition,

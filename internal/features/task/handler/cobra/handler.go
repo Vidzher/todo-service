@@ -1,4 +1,4 @@
-package cobra_handler
+package task_handler_cobra
 
 import (
 	"time"
@@ -6,11 +6,11 @@ import (
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 )
 
-type CobraHandler struct {
-	manager TaskManager
+type TaskHandler struct {
+	tService TaskService
 }
 
-type TaskManager interface {
+type TaskService interface {
 	Add(
 		title string,
 		priority domain_task.Priority,
@@ -21,6 +21,6 @@ type TaskManager interface {
 	Delete(taskID int) error
 }
 
-func NewCobraHandler(manager TaskManager) *CobraHandler {
-	return &CobraHandler{manager: manager}
+func NewTaskHandler(tService TaskService) *TaskHandler {
+	return &TaskHandler{tService: tService}
 }

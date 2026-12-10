@@ -1,4 +1,4 @@
-package cobra_handler
+package task_handler_cobra
 
 import (
 	"fmt"
@@ -7,10 +7,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func (h *CobraHandler) Done(cmd *cobra.Command, args []string) error {
+func (h *TaskHandler) Done(cmd *cobra.Command, args []string) error {
 	taskID, err := strconv.Atoi(args[0])
 	if err != nil {
 		return fmt.Errorf("done task: %w", err)
 	}
-	return h.manager.Done(taskID)
+	return h.tService.Done(taskID)
 }

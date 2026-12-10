@@ -1,4 +1,4 @@
-package cli_repository_json
+package task_repository_json
 
 import (
 	"errors"
@@ -6,7 +6,7 @@ import (
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 )
 
-func (r *TaskJSONRepository) Add(task domain_task.Task) error {
+func (r *TaskRepository) Add(task domain_task.Task) error {
 	var tasks []domain_task.Task
 
 	tasks, err := r.List()

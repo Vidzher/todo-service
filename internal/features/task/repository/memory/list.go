@@ -1,4 +1,4 @@
-package cli_repository_memory
+package task_repository_memory
 
 import (
 	"fmt"
@@ -8,7 +8,7 @@ import (
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
-func (r *TasksMemoryRepository) List(opts ...domain_task.ListOptions) ([]domain_task.Task, error) {
+func (r *TaskRepository) List(opts ...domain_task.ListOptions) ([]domain_task.Task, error) {
 	cfg := &domain_task.ListConfig{}
 	for _, opt := range opts {
 		opt(cfg)

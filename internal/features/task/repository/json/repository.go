@@ -1,4 +1,4 @@
-package cli_repository_json
+package task_repository_json
 
 import (
 	"encoding/json"
@@ -7,15 +7,15 @@ import (
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 )
 
-type TaskJSONRepository struct {
+type TaskRepository struct {
 	filePath string
 }
 
-func NewJSONRepository(path string) *TaskJSONRepository {
-	return &TaskJSONRepository{filePath: path}
+func NewTaskRepository(path string) *TaskRepository {
+	return &TaskRepository{filePath: path}
 }
 
-func (r *TaskJSONRepository) writeToJSON(tasks []domain_task.Task) error {
+func (r *TaskRepository) writeToJSON(tasks []domain_task.Task) error {
 	d, err := json.MarshalIndent(tasks, "", " ")
 	if err != nil {
 		return err

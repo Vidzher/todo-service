@@ -6,7 +6,7 @@ run-api:
 	go run cmd/api/main.go
 
 build:
-	go build -o todo-cli ./cmd/todo-cli
+	go build -o cli ./cmd/cli
 
 test:
 	go test -v ./...

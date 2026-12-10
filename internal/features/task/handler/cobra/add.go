@@ -1,4 +1,4 @@
-package cobra_handler
+package task_handler_cobra
 
 import (
 	"fmt"
@@ -10,7 +10,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func (h *CobraHandler) Add(cmd *cobra.Command, args []string) error {
+func (h *TaskHandler) Add(cmd *cobra.Command, args []string) error {
 	title := strings.Join(args, " ")
 	rawPriority, err := cmd.Flags().GetString("priority")
 	if err != nil {
@@ -32,7 +32,7 @@ func (h *CobraHandler) Add(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("add task: %w", err)
 	}
 
-	if err := h.manager.Add(title, priority, d); err != nil {
+	if err := h.tService.Add(title, priority, d); err != nil {
 		return fmt.Errorf("add task: %w", err)
 	}
 
