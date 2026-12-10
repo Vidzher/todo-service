@@ -16,16 +16,16 @@ func (r *TaskRepository) List(opts ...domain_task.ListOptions) ([]domain_task.Ta
 
 	var tmp []domain_task.Task = r.storage
 
-	if cfg.Col != "" && cfg.Sortdir != "" {
-		tasks, err := utils.SortTasks(tmp, cfg.Col, cfg.Sortdir)
+	if cfg.Col != "" && cfg.Cond != "" {
+		tasks, err := utils.FilterTasks(tmp, cfg.Col, cfg.Cond)
 		tmp = tasks
 		if err != nil {
 			return nil, fmt.Errorf("%w: %s", core_errors.ErrInvalidArgs, err)
 		}
 	}
 
-	if cfg.Col != "" && cfg.Cond != "" {
-		tasks, err := utils.FilterTasks(tmp, cfg.Col, cfg.Cond)
+	if cfg.Col != "" && cfg.Sortdir != "" {
+		tasks, err := utils.SortTasks(tmp, cfg.Col, cfg.Sortdir)
 		tmp = tasks
 		if err != nil {
 			return nil, fmt.Errorf("%w: %s", core_errors.ErrInvalidArgs, err)

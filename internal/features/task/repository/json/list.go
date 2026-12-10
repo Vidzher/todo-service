@@ -31,15 +31,15 @@ func (r *TaskRepository) List(opts ...domain_task.ListOptions) ([]domain_task.Ta
 		}
 	}
 
-	if cfg.Col != "" && cfg.Sortdir != "" {
-		tasks, err = utils.SortTasks(tasks, cfg.Col, cfg.Sortdir)
+	if cfg.Col != "" && cfg.Cond != "" {
+		tasks, err = utils.FilterTasks(tasks, cfg.Col, cfg.Cond)
 		if err != nil {
 			return nil, fmt.Errorf("%w: %s", core_errors.ErrInvalidArgs, err)
 		}
 	}
 
-	if cfg.Col != "" && cfg.Cond != "" {
-		tasks, err = utils.FilterTasks(tasks, cfg.Col, cfg.Cond)
+	if cfg.Col != "" && cfg.Sortdir != "" {
+		tasks, err = utils.SortTasks(tasks, cfg.Col, cfg.Sortdir)
 		if err != nil {
 			return nil, fmt.Errorf("%w: %s", core_errors.ErrInvalidArgs, err)
 		}
