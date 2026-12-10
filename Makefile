@@ -1,6 +1,9 @@
-run:
+include .env
+export
+
+run-api:
 	go mod tidy && \
-	go run cmd/todo-cli/main.go
+	go run cmd/api/main.go
 
 build:
 	go build -o todo-cli ./cmd/todo-cli

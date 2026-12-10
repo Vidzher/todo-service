@@ -3,6 +3,7 @@ module github.com/Vidzher/todo-service
 go 1.26.3
 
 require (
+	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 )
