@@ -57,3 +57,13 @@ func (s *HTTPServer) Run(ctx context.Context) error {
 
 	return nil
 }
+
+func (s *HTTPServer) RegisterRouters(routers ...*APIVersionRouter) {
+	for _, router := range routers {
+		prefix := "/api/" + string(router.apiVersion)
+		s.mux.Handle(
+			prefix+"/",
+			http.StripPrefix(prefix, router),
+		)
+	}
+}
