@@ -1,15 +1,31 @@
 package pagination
 
-import "slices"
+import (
+	"fmt"
+	"slices"
+)
+
+var (
+	defaultLimit = 5
+	maxLimit     = 10
+)
 
 type Page[T any] struct {
 	Items   []T  `json:"items"`
-	Limit   int  `json:"-"`
-	Offset  int  `json:"-"`
+	Limit   int  `json:"limit"`
+	Offset  int  `json:"offset"`
 	HasMore bool `json:"hasMore"`
 }
 
 func NewPage[T any](items []T, limit, offset int) (Page[T], error) {
+	if limit < defaultLimit {
+		limit = defaultLimit
+	}
+
+	if limit < 1 || limit > maxLimit {
+		return Page[T]{}, fmt.Errorf("limit must be in range from 1 to %d", maxLimit)
+	}
+
 	left := len(items) - offset
 	end := offset + min(limit, left)
 
