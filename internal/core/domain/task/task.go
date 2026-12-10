@@ -2,6 +2,8 @@ package domain_task
 
 import (
 	"time"
+
+	"github.com/Vidzher/todo-service/internal/core/domain"
 )
 
 type Priority int8
@@ -45,7 +47,7 @@ func NewTask(
 	priority Priority,
 ) Task {
 	return Task{
-		ID:          0,
+		ID:          domain.UninitializedID,
 		Title:       title,
 		IsCompleted: false,
 		CreatedAt:   time.Now(),
