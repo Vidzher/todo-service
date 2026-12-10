@@ -1,10 +1,12 @@
 package cobra_handler
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	"github.com/spf13/cobra"
 )
 
@@ -17,7 +19,6 @@ func (h *CobraHandler) List(cmd *cobra.Command, args []string) error {
 	if err := validateFlags(
 		flags.Column,
 		flags.Sortdir,
-		flags.Condition,
 	); err != nil {
 		return fmt.Errorf("task list: %w", err)
 	}
@@ -109,27 +110,36 @@ func parseListFlags(cmd *cobra.Command) (struct {
 	}, nil
 }
 
-func validateFlags(column, sortdir, cond string) error {
+func validateFlags(column, sortdir string) error {
+	var errs []error
+
 	if column != "" {
 		switch strings.ToLower(column) {
 		case "completed", "priority", "deadline":
 			break
 
 		default:
-			return fmt.Errorf("unknown value in property `column`: %s", column)
+			errs = append(errs, fmt.Errorf(
+				"%w: `column`=%s",
+				core_errors.ErrInvalidArgs,
+				column,
+			))
 		}
 	}
 
 	if sortdir != "" {
-		fmt.Println(sortdir)
 		switch strings.ToLower(sortdir) {
 		case "asc", "desc":
 			break
 
 		default:
-			return fmt.Errorf("unknown value in property `sortdir`: %s", sortdir)
+			errs = append(errs, fmt.Errorf(
+				"%w: `sortdir`=%s",
+				core_errors.ErrInvalidArgs,
+				sortdir,
+			))
 		}
 	}
 
-	return nil
+	return errors.Join(errs...)
 }
