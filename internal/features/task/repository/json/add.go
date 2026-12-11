@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	"github.com/Vidzher/todo-service/internal/utils"
 )
 
 func (r *TaskRepository) Add(task domain_task.Task) (domain_task.Task, error) {
@@ -21,7 +22,7 @@ func (r *TaskRepository) Add(task domain_task.Task) (domain_task.Task, error) {
 	}
 	tasks = append(tasks, task)
 
-	if err := r.writeToJSON(tasks); err != nil {
+	if err := utils.WriteToJSON(tasks, r.filePath); err != nil {
 		return domain_task.Task{}, errors.New("failed to write to JSON")
 	}
 

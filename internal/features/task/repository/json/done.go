@@ -5,6 +5,7 @@ import (
 	"time"
 
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
+	"github.com/Vidzher/todo-service/internal/utils"
 )
 
 func (r *TaskRepository) Done(taskID int) error {
@@ -29,7 +30,7 @@ func (r *TaskRepository) Done(taskID int) error {
 		return fmt.Errorf("%w: %d", core_errors.ErrNotFound, taskID)
 	}
 
-	if err := r.writeToJSON(tasks); err != nil {
+	if err := utils.WriteToJSON(tasks, r.filePath); err != nil {
 		return fmt.Errorf("failed to write to JSON: %w", err)
 	}
 

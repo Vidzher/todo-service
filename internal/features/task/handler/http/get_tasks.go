@@ -2,13 +2,12 @@ package task_handler_http
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
-	"strconv"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
+	core_http_utils "github.com/Vidzher/todo-service/internal/core/http/utils"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 )
 
@@ -19,11 +18,11 @@ func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
 	logger := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
-	col := getStringQueryParam(r, "col")
-	sortdir := getStringQueryParam(r, "sortdir")
-	cond := getStringQueryParam(r, "cond")
+	col := core_http_utils.GetStringQueryParam(r, "col")
+	sortdir := core_http_utils.GetStringQueryParam(r, "sortdir")
+	cond := core_http_utils.GetStringQueryParam(r, "cond")
 
-	limit, err := getIntQueryParam(r, "limit")
+	limit, err := core_http_utils.GetIntQueryParam(r, "limit")
 	if err != nil {
 		responseHandler.ErrorResponse(http.StatusBadRequest,
 			"invalid param",
@@ -31,7 +30,7 @@ func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
 		)
 		return
 	}
-	offset, err := getIntQueryParam(r, "offset")
+	offset, err := core_http_utils.GetIntQueryParam(r, "offset")
 	if err != nil {
 		responseHandler.ErrorResponse(
 			http.StatusBadRequest,
@@ -56,20 +55,4 @@ func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
 	}
 
 	responseHandler.JSONResponse(tasks, http.StatusOK)
-}
-
-func getIntQueryParam(r *http.Request, key string) (int, error) {
-	query := r.URL.Query()
-	raw := query.Get(key)
-	param, err := strconv.Atoi(raw)
-	if err != nil {
-		return 0, fmt.Errorf("failed to parse %s parameter: %w\n", key, err)
-	}
-
-	return param, nil
-}
-
-func getStringQueryParam(r *http.Request, key string) string {
-	query := r.URL.Query()
-	return query.Get(key)
 }

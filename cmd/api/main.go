@@ -13,6 +13,9 @@ import (
 	task_handler_http "github.com/Vidzher/todo-service/internal/features/task/handler/http"
 	task_repository_json "github.com/Vidzher/todo-service/internal/features/task/repository/json"
 	task_service "github.com/Vidzher/todo-service/internal/features/task/service"
+	user_handler_http "github.com/Vidzher/todo-service/internal/features/user/handler/http"
+	user_repository_json "github.com/Vidzher/todo-service/internal/features/user/repository/json"
+	user_service "github.com/Vidzher/todo-service/internal/features/user/service"
 	"go.uber.org/zap"
 )
 
@@ -31,8 +34,12 @@ func main() {
 	httpConfig := core_http_server.NewConfigMust()
 
 	JSONStorage := task_repository_json.NewTaskRepository("tasks.json")
-	service := task_service.NewTaskService(JSONStorage)
-	tasksHTTPHandler := task_handler_http.NewTaskHandler(service)
+	taskService := task_service.NewTaskService(JSONStorage)
+	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService)
+
+	userJSONStorage := user_repository_json.NewUserRepository("users.json")
+	userService := user_service.NewUserService(userJSONStorage)
+	userHTTPHandler := user_handler_http.NewUserHandler(userService)
 
 	httpServer := core_http_server.NewHTTPServer(
 		httpConfig,
@@ -43,7 +50,8 @@ func main() {
 	)
 
 	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
-	apiVersionRouter.RegisterRoutes(tasksHTTPHandler.Routes()...)
+	apiVersionRouter.RegisterRoutes(taskHTTPHandler.Routes()...)
+	apiVersionRouter.RegisterRoutes(userHTTPHandler.Routes()...)
 
 	httpServer.RegisterRouters(apiVersionRouter)
 

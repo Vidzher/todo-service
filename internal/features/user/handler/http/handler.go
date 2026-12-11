@@ -1,0 +1,37 @@
+package user_handler_http
+
+import (
+	"net/http"
+
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
+	core_http_server "github.com/Vidzher/todo-service/internal/core/http/server"
+	"github.com/Vidzher/todo-service/internal/pagination"
+)
+
+type UserHandler struct {
+	uService UserService
+}
+
+type UserService interface {
+	Create(name, email string) (domain_user.User, error)
+	List(limit, offset int) (pagination.Page[domain_user.User], error)
+}
+
+func NewUserHandler(uService UserService) *UserHandler {
+	return &UserHandler{uService: uService}
+}
+
+func (h *UserHandler) Routes() []core_http_server.Route {
+	return []core_http_server.Route{
+		{
+			Method:  http.MethodPost,
+			Path:    "/user",
+			Handler: h.CreateUser,
+		},
+		{
+			Method:  http.MethodGet,
+			Path:    "/users",
+			Handler: h.GetUsers,
+		},
+	}
+}
