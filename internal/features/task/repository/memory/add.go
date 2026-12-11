@@ -2,7 +2,7 @@ package task_repository_memory
 
 import domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 
-func (r *TaskRepository) Add(task domain_task.Task) error {
+func (r *TaskRepository) Add(task domain_task.Task) (domain_task.Task, error) {
 	if len(r.storage) == 0 {
 		task.ID = 1
 	} else {
@@ -10,5 +10,5 @@ func (r *TaskRepository) Add(task domain_task.Task) error {
 	}
 
 	r.storage = append(r.storage, task)
-	return nil
+	return task, nil
 }

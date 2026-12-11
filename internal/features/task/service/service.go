@@ -11,7 +11,7 @@ type TaskService struct {
 }
 
 type TaskRepository interface {
-	Add(task domain_task.Task) error
+	Add(task domain_task.Task) (domain_task.Task, error)
 	List(opts ...domain_task.ListOptions) ([]domain_task.Task, error)
 	Done(taskID int) error
 	Delete(taskID int) error
@@ -25,14 +25,15 @@ func (s *TaskService) Add(
 	title string,
 	priority domain_task.Priority,
 	deadline time.Time,
-) error {
+) (domain_task.Task, error) {
 	task := domain_task.NewTask(title, deadline, priority)
 
-	if err := s.tRepo.Add(task); err != nil {
-		return err
+	task, err := s.tRepo.Add(task)
+	if err != nil {
+		return domain_task.Task{}, err
 	}
 
-	return nil
+	return task, nil
 }
 
 func (s *TaskService) List(col, sortdir, condition string) ([]domain_task.Task, error) {

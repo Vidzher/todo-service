@@ -31,8 +31,8 @@ func (h *TaskHandler) Add(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fmt.Errorf("add task: %w", err)
 	}
-
-	if err := h.tService.Add(title, priority, d); err != nil {
+	_, err = h.tService.Add(title, priority, d)
+	if err != nil {
 		return fmt.Errorf("add task: %w", err)
 	}
 

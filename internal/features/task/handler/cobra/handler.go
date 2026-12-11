@@ -15,7 +15,7 @@ type TaskService interface {
 		title string,
 		priority domain_task.Priority,
 		deadline time.Time,
-	) error
+	) (domain_task.Task, error)
 	List(col, sortdir, condition string) ([]domain_task.Task, error)
 	Done(taskID int) error
 	Delete(taskID int) error
