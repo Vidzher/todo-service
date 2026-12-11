@@ -4,6 +4,7 @@ export
 export PROJECT_ROOT=${shell pwd}
 
 run-api:
+	@export LOG_DIRECTORY=${PROJECT_ROOT}/out/logs && \
 	go mod tidy && \
 	go run cmd/api/main.go
 
