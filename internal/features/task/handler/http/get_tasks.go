@@ -9,12 +9,15 @@ import (
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
+	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 )
 
 type GetTasksResponse []domain_task.Task
 
 func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
-	responseHandler := core_http_response.NewHTTPResponseHandler(w)
+	ctx := r.Context()
+	logger := core_logger.FromContext(ctx)
+	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
 	col := getStringQueryParam(r, "col")
 	sortdir := getStringQueryParam(r, "sortdir")

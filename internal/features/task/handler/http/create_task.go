@@ -9,6 +9,7 @@ import (
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
+	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 )
 
 type CreateTaskRequest struct {
@@ -18,7 +19,9 @@ type CreateTaskRequest struct {
 }
 
 func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
-	responseHandler := core_http_response.NewHTTPResponseHandler(w)
+	ctx := r.Context()
+	logger := core_logger.FromContext(ctx)
+	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
 	var req CreateTaskRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

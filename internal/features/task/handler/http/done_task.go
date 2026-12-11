@@ -7,10 +7,13 @@ import (
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 	core_http_utils "github.com/Vidzher/todo-service/internal/core/http/utils"
+	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 )
 
 func (h *TaskHandler) DoneTask(w http.ResponseWriter, r *http.Request) {
-	responseHandler := core_http_response.NewHTTPResponseHandler(w)
+	ctx := r.Context()
+	logger := core_logger.FromContext(ctx)
+	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
 	taskID, err := core_http_utils.GetIntPathValue(r, "id")
 	if err != nil {
