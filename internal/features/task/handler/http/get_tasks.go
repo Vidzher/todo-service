@@ -1,53 +1,72 @@
 package task_handler_http
 
 import (
-	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
+	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 )
 
 type GetTasksResponse []domain_task.Task
 
-// TODO: handler service errors
 func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
-	var errs []error
+	responseHandler := core_http_response.NewHTTPResponseHandler(w)
 
-	limit, err := getIntQueryParams(r, "limit")
+	col := getStringQueryParam(r, "col")
+	sortdir := getStringQueryParam(r, "sortdir")
+	cond := getStringQueryParam(r, "cond")
+
+	limit, err := getIntQueryParam(r, "limit")
 	if err != nil {
-		errs = append(errs, err)
-		fmt.Println(err)
+		responseHandler.ErrorResponse(http.StatusBadRequest,
+			"invalid param",
+			err,
+		)
 		return
 	}
-
-	offset, err := getIntQueryParams(r, "offset")
+	offset, err := getIntQueryParam(r, "offset")
 	if err != nil {
-		errs = append(errs, err)
-		fmt.Println(err)
+		responseHandler.ErrorResponse(
+			http.StatusBadRequest,
+			"invalid param",
+			err,
+		)
 		return
 	}
 
-	tasks, err := h.tService.ListPage("", "", "", limit, offset)
+	tasks, err := h.tService.ListPage(col, sortdir, cond, limit, offset)
 	if err != nil {
-		fmt.Println(err)
-		return
+		if !errors.Is(err, core_errors.ErrInvalidArgs) {
+			responseHandler.ErrorResponse(
+				http.StatusInternalServerError,
+				"get tasks",
+				err,
+			)
+			return
+		}
+
+		responseHandler.ErrorResponse(http.StatusBadRequest, "get tasks", err)
 	}
 
-	if err := json.NewEncoder(w).Encode(tasks); err != nil {
-		fmt.Println(err)
-		return
-	}
+	responseHandler.JSONResponse(tasks, http.StatusOK)
 }
 
-func getIntQueryParams(r *http.Request, key string) (int, error) {
+func getIntQueryParam(r *http.Request, key string) (int, error) {
 	query := r.URL.Query()
 	raw := query.Get(key)
 	param, err := strconv.Atoi(raw)
 	if err != nil {
-		return 0, fmt.Errorf("failed to parse %s parameter: %w", key, err)
+		return 0, fmt.Errorf("failed to parse %s parameter: %w\n", key, err)
 	}
 
 	return param, nil
+}
+
+func getStringQueryParam(r *http.Request, key string) string {
+	query := r.URL.Query()
+	return query.Get(key)
 }
