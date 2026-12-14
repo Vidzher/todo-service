@@ -53,3 +53,5 @@ go.work.sum
 .env
 .vscode/settings.json
 out
+tasks.json
+users.json
