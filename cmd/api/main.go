@@ -6,10 +6,15 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
+	"github.com/Vidzher/todo-service/internal/cache"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_http_middleware "github.com/Vidzher/todo-service/internal/core/http"
 	core_http_server "github.com/Vidzher/todo-service/internal/core/http/server"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
+	auth_handler_http "github.com/Vidzher/todo-service/internal/features/auth/handler/http"
+	auth_service "github.com/Vidzher/todo-service/internal/features/auth/service"
 	task_handler_http "github.com/Vidzher/todo-service/internal/features/task/handler/http"
 	task_repository_json "github.com/Vidzher/todo-service/internal/features/task/repository/json"
 	task_service "github.com/Vidzher/todo-service/internal/features/task/service"
@@ -41,17 +46,27 @@ func main() {
 	userService := user_service.NewUserService(userJSONStorage)
 	userHTTPHandler := user_handler_http.NewUserHandler(userService)
 
+	authService := auth_service.NewAuthService(userJSONStorage)
+	authHandler := auth_handler_http.NewAuthHandler(authService)
+
+	userCache := cache.NewCache[int, domain_user.User](
+		time.Duration(time.Duration(5).Minutes()),
+		nil,
+	)
+
 	httpServer := core_http_server.NewHTTPServer(
 		httpConfig,
 		logger,
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
+		core_http_middleware.Auth(userCache, userService),
 		core_http_middleware.Trace(),
 	)
 
 	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
 	apiVersionRouter.RegisterRoutes(taskHTTPHandler.Routes()...)
 	apiVersionRouter.RegisterRoutes(userHTTPHandler.Routes()...)
+	apiVersionRouter.RegisterRoutes(authHandler.Routes()...)
 
 	httpServer.RegisterRouters(apiVersionRouter)
 
