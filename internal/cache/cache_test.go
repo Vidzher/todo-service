@@ -1,6 +1,7 @@
 package cache
 
 import (
+	"sync"
 	"testing"
 	"time"
 
@@ -21,9 +22,6 @@ func (c *fakeClock) Advance(delta time.Duration) {
 }
 
 func TestCacheTTLExpiration(t *testing.T) {
-	clock := &fakeClock{
-		now: time.Date(2026, 12, 14, 0, 0, 0, 0, time.UTC),
-	}
 	ttl := time.Duration(5 * time.Minute)
 	user := domain_user.NewUser(1, "test", "test@mail.com")
 
@@ -55,6 +53,9 @@ func TestCacheTTLExpiration(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			clock := &fakeClock{
+				now: time.Date(2026, 12, 14, 0, 0, 0, 0, time.UTC),
+			}
 			cache := NewCache[int, domain_user.User](ttl, clock)
 
 			cache.Set(user.ID, user)
@@ -72,5 +73,41 @@ func TestCacheTTLExpiration(t *testing.T) {
 			_, ok = cache.Get(user.ID)
 			require.Equal(t, c.result, ok)
 		})
+	}
+}
+
+func TestCacheRace(t *testing.T) {
+	ttl := time.Duration(5 * time.Minute)
+	goroutines := 100
+
+	cache := NewCache[int, int](ttl, nil)
+	cache.Set(1, 0)
+
+	var wg sync.WaitGroup
+
+	wg.Add(goroutines)
+	for i := 0; i < goroutines; i++ {
+		go func() {
+			defer wg.Done()
+
+			cache.Set(1, goroutines+i)
+			_, _ = cache.Get(1)
+		}()
+	}
+
+	wg.Wait()
+}
+
+func BenchmarkCacheGet(b *testing.B) {
+	ttl := time.Duration(5 * time.Minute)
+	cache := NewCache[int, int](ttl, nil)
+
+	cache.Set(1, 2)
+
+	b.ReportAllocs()
+	b.ResetTimer()
+
+	for i := 0; i < b.N; i++ {
+		_, _ = cache.Get(1)
 	}
 }
