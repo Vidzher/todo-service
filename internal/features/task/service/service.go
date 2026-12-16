@@ -1,6 +1,7 @@
 package task_service
 
 import (
+	"context"
 	"time"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
@@ -15,6 +16,7 @@ type TaskRepository interface {
 	List(opts ...domain_task.ListOptions) ([]domain_task.Task, error)
 	Done(taskID int) error
 	Delete(taskID int) error
+	DueTime(ctx context.Context, from time.Time, to time.Time) ([]domain_task.Task, error)
 }
 
 func NewTaskService(tRepo TaskRepository) *TaskService {
