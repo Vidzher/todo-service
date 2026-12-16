@@ -10,6 +10,9 @@ import (
 type Config struct {
 	Address         string        `envconfig:"ADDRESS" required:"true"`
 	ShutdownTimeout time.Duration `envconfig:"SHUTDOWN_TIMEOUT" required:"true"`
+	OpTimeout       time.Duration `envconfig:"OP_TIMEOUT" required:"true"`
+	TasksPath       string        `envconfig:"JSON_TASKS_PATH" required:"true"`
+	UsersPath       string        `envconfig:"JSON_USERS_PATH" required:"true"`
 }
 
 func NewConfigMust() Config {

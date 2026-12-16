@@ -3,10 +3,10 @@ package main
 import (
 	"fmt"
 	"os"
+	"time"
 
 	task_handler_cobra "github.com/Vidzher/todo-service/internal/features/task/handler/cobra"
 	task_repository_json "github.com/Vidzher/todo-service/internal/features/task/repository/json"
-	task_repository_memory "github.com/Vidzher/todo-service/internal/features/task/repository/memory"
 	task_service "github.com/Vidzher/todo-service/internal/features/task/service"
 	"github.com/spf13/cobra"
 )
@@ -20,11 +20,7 @@ var (
 )
 
 func main() {
-	// cannot be correctly implemented in this CLI
-	memoryStorage := task_repository_memory.NewTaskRepository()
-	_ = memoryStorage
-
-	JSONStorage := task_repository_json.NewTaskRepository("tasks.json")
+	JSONStorage := task_repository_json.NewTaskRepository("tasks.json", 5*time.Second)
 	service := task_service.NewTaskService(JSONStorage)
 	handler := task_handler_cobra.NewTaskHandler(service)
 

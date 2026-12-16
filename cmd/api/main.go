@@ -41,11 +41,11 @@ func main() {
 
 	httpConfig := core_http_server.NewConfigMust()
 
-	JSONStorage := task_repository_json.NewTaskRepository("tasks.json")
+	JSONStorage := task_repository_json.NewTaskRepository(httpConfig.TasksPath, httpConfig.OpTimeout)
 	taskService := task_service.NewTaskService(JSONStorage)
 	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService, validate)
 
-	userJSONStorage := user_repository_json.NewUserRepository("users.json")
+	userJSONStorage := user_repository_json.NewUserRepository(httpConfig.UsersPath, httpConfig.OpTimeout)
 	userService := user_service.NewUserService(userJSONStorage)
 	userHTTPHandler := user_handler_http.NewUserHandler(userService, validate)
 
