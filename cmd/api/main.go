@@ -62,13 +62,14 @@ func main() {
 		logger,
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
-		core_http_middleware.Auth(userCache, userService),
 		core_http_middleware.Trace(),
 	)
 
+	authMiddleware := core_http_middleware.Auth(userCache, userService)
+
 	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
-	apiVersionRouter.RegisterRoutes(taskHTTPHandler.Routes()...)
-	apiVersionRouter.RegisterRoutes(userHTTPHandler.Routes()...)
+	apiVersionRouter.RegisterProtectedRoutes(authMiddleware, taskHTTPHandler.Routes()...)
+	apiVersionRouter.RegisterProtectedRoutes(authMiddleware, userHTTPHandler.Routes()...)
 	apiVersionRouter.RegisterRoutes(authHandler.Routes()...)
 
 	httpServer.RegisterRouters(apiVersionRouter)

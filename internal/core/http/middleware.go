@@ -102,12 +102,6 @@ func Auth(cache Cache[int, domain_user.User], loader UserLoader) Middleware {
 			logger := core_logger.FromContext(ctx)
 			responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
-			// TODO: fix query path comparison
-			if r.URL.Path == "/api/v1/login" {
-				next.ServeHTTP(w, r)
-				return
-			}
-
 			cookie, err := r.Cookie(UserIDCookie)
 			if err != nil {
 				if errors.Is(err, http.ErrNoCookie) {
