@@ -1,6 +1,7 @@
 package task_repository_memory
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 func TestInMemoryList(t *testing.T) {
 	createdAt := time.Date(2026, 12, 9, 10, 0, 0, 0, time.UTC)
 	deadline := time.Date(2026, 12, 10, 10, 0, 0, 0, time.UTC)
+	timeout := 5 * time.Second
 
 	cases := []struct {
 		name     string
@@ -54,18 +56,19 @@ func TestInMemoryList(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			repo := NewTaskRepository()
+			repo := NewTaskRepository(timeout)
+			ctx := context.Background()
 
-			task, err := repo.Add(c.input)
+			task, err := repo.Add(ctx, c.input)
 			require.NoError(t, err)
 
-			copy, err := repo.List()
+			copy, err := repo.List(ctx)
 			require.NoError(t, err)
 			require.Len(t, copy, 1)
 
 			c.mutation(copy)
 
-			copyAgain, err := repo.List()
+			copyAgain, err := repo.List(ctx)
 			require.NoError(t, err)
 
 			require.NotEqual(t, task, copy[0])

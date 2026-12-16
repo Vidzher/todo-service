@@ -1,6 +1,7 @@
 package user_handler_http
 
 import (
+	"context"
 	"net/http"
 
 	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
@@ -16,8 +17,8 @@ type UserHandler struct {
 }
 
 type UserService interface {
-	Create(name, email string) (domain_user.User, error)
-	List(limit, offset int) (pagination.Page[domain_user.User], error)
+	Create(ctx context.Context, name, email string) (domain_user.User, error)
+	List(ctx context.Context, limit, offset int) (pagination.Page[domain_user.User], error)
 }
 
 func NewUserHandler(uService UserService, validator *validator.Validate) *UserHandler {

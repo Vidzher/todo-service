@@ -44,7 +44,7 @@ func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	task, err := h.tService.Add(req.Title, req.Priority, req.Deadline)
+	task, err := h.tService.Add(ctx, req.Title, req.Priority, req.Deadline)
 	if err != nil {
 		if !errors.Is(err, core_errors.ErrInvalidArgs) {
 			responseHandler.ErrorResponse(

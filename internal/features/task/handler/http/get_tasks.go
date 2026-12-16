@@ -40,7 +40,7 @@ func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tasks, err := h.tService.ListPage(col, sortdir, cond, limit, offset)
+	tasks, err := h.tService.ListPage(ctx, col, sortdir, cond, limit, offset)
 	if err != nil {
 		if !errors.Is(err, core_errors.ErrInvalidArgs) {
 			responseHandler.ErrorResponse(

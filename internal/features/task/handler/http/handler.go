@@ -1,6 +1,7 @@
 package task_handler_http
 
 import (
+	"context"
 	"net/http"
 	"time"
 
@@ -17,19 +18,20 @@ type TaskHandler struct {
 }
 
 type TaskService interface {
-	// TODO: return created record
 	Add(
+		ctx context.Context,
 		title string,
 		priority domain_task.Priority,
 		deadline time.Time,
 	) (domain_task.Task, error)
 	// TODO: change way to pass args
 	ListPage(
+		ctx context.Context,
 		col, sortdir, condition string,
 		limit, offset int,
 	) (pagination.Page[domain_task.Task], error)
-	Delete(taskID int) error
-	Done(taskID int) error
+	Delete(ctx context.Context, taskID int) error
+	Done(ctx context.Context, taskID int) error
 }
 
 func NewTaskHandler(tService TaskService, validate *validator.Validate) *TaskHandler {
