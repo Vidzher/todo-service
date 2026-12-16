@@ -127,7 +127,7 @@ func Auth(cache Cache[int, domain_user.User], loader UserLoader) Middleware {
 
 			userID, err := strconv.Atoi(cookie.Value)
 			if err != nil {
-				logger.Logger.Error("cannot parse cookie", zap.Error(err))
+				logger.Logger.Error("cannot parse cookie", zap.Error(err), zap.String("cookie value", cookie.Value))
 				responseHandler.ErrorResponse(
 					http.StatusBadRequest,
 					"auth error",
