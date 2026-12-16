@@ -1,0 +1,18 @@
+services:
+
+  db:
+    image: postgres:17-alpine
+    container_name: db
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ${PROJECT_ROOT}/out/pgdata:/var/lib/postgresql/data
+    restart: always
+
+  pg-migrate:
+    image: migrate/migrate:v4.19.1
+    volumes:
+      - ${PROJECT_ROOT}/migrations:/migrations
