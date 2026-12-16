@@ -2,15 +2,12 @@ package auth_handler_http
 
 import (
 	"encoding/json"
-	"errors"
-	"fmt"
 	"net/http"
 	"strconv"
 	"time"
 
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
-	"github.com/go-playground/validator/v10"
 )
 
 type LoginRequest struct {
@@ -64,17 +61,4 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, cookie)
 
 	responseHandler.JSONResponse(user, http.StatusOK)
-}
-
-func (h *AuthHandler) validateRequest(req LoginRequest) error {
-	if err := h.Validate.Struct(req); err != nil {
-		var errs []error
-		for _, err := range err.(validator.ValidationErrors) {
-			errs = append(errs, fmt.Errorf("field %s is %s", err.Field(), err.Tag()))
-		}
-
-		return errors.Join(errs...)
-	}
-
-	return nil
 }

@@ -28,11 +28,6 @@ func NewUserHandler(uService UserService, validator *validator.Validate) *UserHa
 func (h *UserHandler) Routes() []core_http_server.Route {
 	return []core_http_server.Route{
 		{
-			Method:  http.MethodPost,
-			Path:    "/user",
-			Handler: h.CreateUser,
-		},
-		{
 			Method:  http.MethodGet,
 			Path:    "/users",
 			Handler: h.GetUsers,

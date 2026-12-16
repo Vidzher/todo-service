@@ -63,8 +63,13 @@ func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 
 func (h *TaskHandler) validateRequest(req CreateTaskRequest) error {
 	if err := h.Validate.Struct(req); err != nil {
+		var validationErrors validator.ValidationErrors
+		if !errors.As(err, &validationErrors) {
+			return err
+		}
+
 		var errs []error
-		for _, err := range err.(validator.ValidationErrors) {
+		for _, err := range validationErrors {
 			errs = append(errs, fmt.Errorf("field %s is %s", err.Field(), err.Tag()))
 		}
 
