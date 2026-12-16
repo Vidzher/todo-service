@@ -6,10 +6,13 @@ import (
 	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_http_server "github.com/Vidzher/todo-service/internal/core/http/server"
 	"github.com/Vidzher/todo-service/internal/pagination"
+	"github.com/go-playground/validator/v10"
 )
 
 type UserHandler struct {
 	uService UserService
+
+	*validator.Validate
 }
 
 type UserService interface {
@@ -17,8 +20,8 @@ type UserService interface {
 	List(limit, offset int) (pagination.Page[domain_user.User], error)
 }
 
-func NewUserHandler(uService UserService) *UserHandler {
-	return &UserHandler{uService: uService}
+func NewUserHandler(uService UserService, validator *validator.Validate) *UserHandler {
+	return &UserHandler{uService: uService, Validate: validator}
 }
 
 func (h *UserHandler) Routes() []core_http_server.Route {

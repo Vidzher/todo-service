@@ -7,10 +7,13 @@ import (
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 	core_http_server "github.com/Vidzher/todo-service/internal/core/http/server"
 	"github.com/Vidzher/todo-service/internal/pagination"
+	"github.com/go-playground/validator/v10"
 )
 
 type TaskHandler struct {
 	tService TaskService
+
+	*validator.Validate
 }
 
 type TaskService interface {
@@ -29,8 +32,8 @@ type TaskService interface {
 	Done(taskID int) error
 }
 
-func NewTaskHandler(tService TaskService) *TaskHandler {
-	return &TaskHandler{tService: tService}
+func NewTaskHandler(tService TaskService, validate *validator.Validate) *TaskHandler {
+	return &TaskHandler{tService: tService, Validate: validate}
 }
 
 func (h *TaskHandler) Routes() []core_http_server.Route {

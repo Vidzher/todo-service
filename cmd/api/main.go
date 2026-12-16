@@ -21,6 +21,7 @@ import (
 	user_handler_http "github.com/Vidzher/todo-service/internal/features/user/handler/http"
 	user_repository_json "github.com/Vidzher/todo-service/internal/features/user/repository/json"
 	user_service "github.com/Vidzher/todo-service/internal/features/user/service"
+	"github.com/go-playground/validator/v10"
 	"go.uber.org/zap"
 )
 
@@ -36,18 +37,20 @@ func main() {
 	}
 	defer logger.Close()
 
+	validate := validator.New(validator.WithRequiredStructEnabled())
+
 	httpConfig := core_http_server.NewConfigMust()
 
 	JSONStorage := task_repository_json.NewTaskRepository("tasks.json")
 	taskService := task_service.NewTaskService(JSONStorage)
-	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService)
+	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService, validate)
 
 	userJSONStorage := user_repository_json.NewUserRepository("users.json")
 	userService := user_service.NewUserService(userJSONStorage)
-	userHTTPHandler := user_handler_http.NewUserHandler(userService)
+	userHTTPHandler := user_handler_http.NewUserHandler(userService, validate)
 
 	authService := auth_service.NewAuthService(userJSONStorage)
-	authHandler := auth_handler_http.NewAuthHandler(authService)
+	authHandler := auth_handler_http.NewAuthHandler(authService, validate)
 
 	userCache := cache.NewCache[int, domain_user.User](
 		time.Duration(time.Duration(5).Minutes()),

@@ -2,6 +2,7 @@ package user_repository_json
 
 import (
 	"errors"
+	"fmt"
 
 	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
@@ -24,7 +25,7 @@ func (r *UserRepository) Create(user domain_user.User) (domain_user.User, error)
 
 	for _, u := range users {
 		if err := validateUniqueEmail(user.Email, u); err != nil {
-			return domain_user.User{}, err
+			return domain_user.User{}, fmt.Errorf("%w: user already exists", err)
 		}
 	}
 
