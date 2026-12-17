@@ -2,11 +2,11 @@ package notification_service
 
 import (
 	"context"
-	"fmt"
 	"sync"
 	"time"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 )
 
 type SentTasks map[int]struct{}
@@ -15,6 +15,7 @@ type NotificationService struct {
 	tRepo     TaskRepository
 	mailer    Mailer
 	sentTasks SentTasks
+	*core_logger.Logger
 
 	mu sync.Mutex
 }
@@ -27,12 +28,17 @@ type Mailer interface {
 	Send(ctx context.Context, tasks <-chan []domain_task.Task)
 }
 
-func NewNotificationService(tRepo TaskRepository, mailer Mailer) *NotificationService {
+func NewNotificationService(
+	tRepo TaskRepository,
+	mailer Mailer,
+	logger *core_logger.Logger,
+) *NotificationService {
 	return &NotificationService{
 		tRepo:     tRepo,
 		mailer:    mailer,
 		sentTasks: make(SentTasks),
 		mu:        sync.Mutex{},
+		Logger:    logger,
 	}
 }
 
@@ -53,7 +59,6 @@ func (s *NotificationService) Run(ctx context.Context) error {
 				return
 
 			case now := <-ticker.C:
-				fmt.Println("looking for tasks...")
 				tasks, err := s.tRepo.DueTime(ctx, now, now.Add(time.Hour))
 				if err != nil {
 					errCh <- err
@@ -62,12 +67,12 @@ func (s *NotificationService) Run(ctx context.Context) error {
 
 				tasks = s.filterBySent(tasks)
 				if len(tasks) == 0 {
-					fmt.Println("tasks not found")
+					s.Logger.Debug("tasks not found")
 					continue
 				}
 
 				tasksCh <- tasks
-				fmt.Println("tasks was sent to channel")
+				s.Logger.Debug("tasks sent to pool")
 			}
 		}
 	}()

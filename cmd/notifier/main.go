@@ -32,7 +32,7 @@ func main() {
 	taskRepository := task_repository_json.NewTaskRepository(httpConfig.TasksPath, httpConfig.OpTimeout)
 	// TODO: fetch workers count from config
 	mailer := notification_mailer.NewMailer(5)
-	service := notification_service.NewNotificationService(taskRepository, mailer)
+	service := notification_service.NewNotificationService(taskRepository, mailer, logger)
 
 	if err := service.Run(ctx); err != nil {
 		logger.Error("failed to fetch tasks: %s", zap.Error(err))
