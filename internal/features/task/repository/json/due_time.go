@@ -2,19 +2,32 @@ package task_repository_json
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 )
 
 func (r *TaskRepository) DueTime(ctx context.Context, from time.Time, to time.Time) ([]domain_task.Task, error) {
-	tasks, err := r.List()
+	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
+	defer cancel()
+
+	tasks, err := r.List(ctx)
 	if err != nil {
 		return nil, err
 	}
 
 	var filteredTasks []domain_task.Task
 	for _, task := range tasks {
+		if ctx.Err() != nil {
+			if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+				return nil, core_errors.ErrTimeout
+			}
+
+			return nil, ctx.Err()
+		}
+
 		if task.IsCompleted {
 			continue
 		}
