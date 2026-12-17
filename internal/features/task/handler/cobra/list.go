@@ -1,6 +1,7 @@
 package task_handler_cobra
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -11,6 +12,9 @@ import (
 )
 
 func (h *TaskHandler) List(cmd *cobra.Command, args []string) error {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
 	flags, err := parseListFlags(cmd)
 	if err != nil {
 		return fmt.Errorf("task list: %w", err)
@@ -24,6 +28,7 @@ func (h *TaskHandler) List(cmd *cobra.Command, args []string) error {
 	}
 
 	tasks, err := h.tService.List(
+		ctx,
 		flags.Column,
 		flags.Sortdir,
 		flags.Condition,

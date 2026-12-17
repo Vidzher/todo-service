@@ -25,7 +25,7 @@ func (h *TaskHandler) DeleteTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.tService.Delete(taskID); err != nil {
+	if err := h.tService.Delete(ctx, taskID); err != nil {
 		var code int
 		if errors.Is(err, core_errors.ErrNotFound) {
 			code = http.StatusNotFound

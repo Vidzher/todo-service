@@ -1,9 +1,12 @@
 package task_repository_json
 
+import "time"
+
 type TaskRepository struct {
-	filePath string
+	filePath  string
+	opTimeout time.Duration
 }
 
-func NewTaskRepository(path string) *TaskRepository {
-	return &TaskRepository{filePath: path}
+func NewTaskRepository(path string, timeout time.Duration) *TaskRepository {
+	return &TaskRepository{filePath: path, opTimeout: timeout}
 }

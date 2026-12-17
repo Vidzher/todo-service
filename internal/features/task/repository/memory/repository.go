@@ -1,13 +1,19 @@
 package task_repository_memory
 
-import domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+import (
+	"time"
+
+	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+)
 
 type TaskRepository struct {
-	storage []domain_task.Task
+	storage   []domain_task.Task
+	opTimeout time.Duration
 }
 
-func NewTaskRepository() *TaskRepository {
+func NewTaskRepository(timeout time.Duration) *TaskRepository {
 	return &TaskRepository{
-		storage: make([]domain_task.Task, 0),
+		storage:   make([]domain_task.Task, 0),
+		opTimeout: timeout,
 	}
 }

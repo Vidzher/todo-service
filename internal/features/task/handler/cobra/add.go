@@ -1,6 +1,7 @@
 package task_handler_cobra
 
 import (
+	"context"
 	"fmt"
 	"strings"
 	"time"
@@ -11,6 +12,9 @@ import (
 )
 
 func (h *TaskHandler) Add(cmd *cobra.Command, args []string) error {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
 	title := strings.Join(args, " ")
 	rawPriority, err := cmd.Flags().GetString("priority")
 	if err != nil {
@@ -31,7 +35,7 @@ func (h *TaskHandler) Add(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fmt.Errorf("add task: %w", err)
 	}
-	_, err = h.tService.Add(title, priority, d)
+	_, err = h.tService.Add(ctx, title, priority, d)
 	if err != nil {
 		return fmt.Errorf("add task: %w", err)
 	}
