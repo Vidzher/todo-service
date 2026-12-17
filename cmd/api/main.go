@@ -21,6 +21,7 @@ import (
 	user_handler_http "github.com/Vidzher/todo-service/internal/features/user/handler/http"
 	user_repository_json "github.com/Vidzher/todo-service/internal/features/user/repository/json"
 	user_service "github.com/Vidzher/todo-service/internal/features/user/service"
+	"github.com/go-playground/validator/v10"
 	"go.uber.org/zap"
 )
 
@@ -36,18 +37,20 @@ func main() {
 	}
 	defer logger.Close()
 
+	validate := validator.New(validator.WithRequiredStructEnabled())
+
 	httpConfig := core_http_server.NewConfigMust()
 
-	JSONStorage := task_repository_json.NewTaskRepository("tasks.json")
+	JSONStorage := task_repository_json.NewTaskRepository(httpConfig.TasksPath, httpConfig.OpTimeout)
 	taskService := task_service.NewTaskService(JSONStorage)
-	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService)
+	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService, validate)
 
-	userJSONStorage := user_repository_json.NewUserRepository("users.json")
+	userJSONStorage := user_repository_json.NewUserRepository(httpConfig.UsersPath, httpConfig.OpTimeout)
 	userService := user_service.NewUserService(userJSONStorage)
-	userHTTPHandler := user_handler_http.NewUserHandler(userService)
+	userHTTPHandler := user_handler_http.NewUserHandler(userService, validate)
 
 	authService := auth_service.NewAuthService(userJSONStorage)
-	authHandler := auth_handler_http.NewAuthHandler(authService)
+	authHandler := auth_handler_http.NewAuthHandler(authService, validate)
 
 	userCache := cache.NewCache[int, domain_user.User](
 		time.Duration(time.Duration(5).Minutes()),
@@ -59,13 +62,14 @@ func main() {
 		logger,
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
-		core_http_middleware.Auth(userCache, userService),
 		core_http_middleware.Trace(),
 	)
 
+	authMiddleware := core_http_middleware.Auth(userCache, userService)
+
 	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
-	apiVersionRouter.RegisterRoutes(taskHTTPHandler.Routes()...)
-	apiVersionRouter.RegisterRoutes(userHTTPHandler.Routes()...)
+	apiVersionRouter.RegisterProtectedRoutes(authMiddleware, taskHTTPHandler.Routes()...)
+	apiVersionRouter.RegisterProtectedRoutes(authMiddleware, userHTTPHandler.Routes()...)
 	apiVersionRouter.RegisterRoutes(authHandler.Routes()...)
 
 	httpServer.RegisterRouters(apiVersionRouter)

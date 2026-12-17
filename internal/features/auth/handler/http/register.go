@@ -1,4 +1,4 @@
-package user_handler_http
+package auth_handler_http
 
 import (
 	"encoding/json"
@@ -10,17 +10,17 @@ import (
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 )
 
-type CreateUserRequest struct {
-	Name  string `json:"name" validate:"required"`
-	Email string `json:"email" validate:"required"`
+type RegisterRequest struct {
+	Name  string `json:"name" validate:"required,min=3,max=20"`
+	Email string `json:"email" validate:"required,email"`
 }
 
-func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
+func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	logger := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
-	var req CreateUserRequest
+	var req RegisterRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		responseHandler.ErrorResponse(
 			http.StatusInternalServerError,
@@ -30,7 +30,16 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := h.uService.Create(req.Name, req.Email)
+	if err := h.validateRequest(req); err != nil {
+		responseHandler.ErrorResponse(
+			http.StatusBadRequest,
+			"validation error",
+			err,
+		)
+		return
+	}
+
+	user, err := h.aService.Register(ctx, req.Name, req.Email)
 	if err != nil {
 		if !errors.Is(err, core_errors.ErrInvalidArgs) {
 			responseHandler.ErrorResponse(
@@ -42,6 +51,7 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 		}
 
 		responseHandler.ErrorResponse(http.StatusBadRequest, "create user", err)
+		return
 	}
 
 	responseHandler.JSONResponse(user, http.StatusCreated)

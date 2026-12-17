@@ -1,6 +1,7 @@
 package task_repository_json
 
 import (
+	"context"
 	"fmt"
 	"time"
 
@@ -8,14 +9,21 @@ import (
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
-func (r *TaskRepository) Done(taskID int) error {
-	tasks, err := r.List()
+func (r *TaskRepository) Done(ctx context.Context, taskID int) error {
+	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
+	defer cancel()
+
+	tasks, err := r.List(ctx)
 	if err != nil {
 		return err
 	}
 
 	found := false
 	for i, task := range tasks {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+
 		if task.ID == taskID {
 			now := time.Now()
 			tasks[i].IsCompleted = true

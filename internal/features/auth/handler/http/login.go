@@ -11,7 +11,7 @@ import (
 )
 
 type LoginRequest struct {
-	Email string `json:"email" required:"true"`
+	Email string `json:"email" validate:"required,email"`
 }
 
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
@@ -24,6 +24,15 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		responseHandler.ErrorResponse(
 			http.StatusInternalServerError,
 			"cannot decode json",
+			err,
+		)
+		return
+	}
+
+	if err := h.validateRequest(req); err != nil {
+		responseHandler.ErrorResponse(
+			http.StatusBadRequest,
+			"validatione error",
 			err,
 		)
 		return

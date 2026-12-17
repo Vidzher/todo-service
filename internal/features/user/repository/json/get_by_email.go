@@ -15,6 +15,9 @@ func (r *UserRepository) GetByEmail(
 	ctx context.Context,
 	email string,
 ) (domain_user.User, error) {
+	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
+	defer cancel()
+
 	var users []domain_user.User
 
 	data, err := os.ReadFile(r.filePath)
@@ -29,9 +32,17 @@ func (r *UserRepository) GetByEmail(
 		}
 	}
 
+	if ctx.Err() != nil {
+		return domain_user.User{}, ctx.Err()
+	}
+
 	var user domain_user.User
 	found := false
 	for i, u := range users {
+		if ctx.Err() != nil {
+			return domain_user.User{}, ctx.Err()
+		}
+
 		if u.Email == email {
 			user = users[i]
 			found = true

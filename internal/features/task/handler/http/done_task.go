@@ -25,7 +25,7 @@ func (h *TaskHandler) DoneTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.tService.Done(taskID); err != nil {
+	if err := h.tService.Done(ctx, taskID); err != nil {
 		var code int
 		if errors.Is(err, core_errors.ErrNotFound) {
 			code = http.StatusNotFound

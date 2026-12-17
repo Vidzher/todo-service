@@ -1,11 +1,15 @@
 package user_service
 
-import domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
+import (
+	"context"
 
-func (s *UserService) Create(name, email string) (domain_user.User, error) {
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
+)
+
+func (s *UserService) Create(ctx context.Context, name, email string) (domain_user.User, error) {
 	rUser := domain_user.NewUserUninitialized(name, email)
 
-	user, err := s.uRepo.Create(rUser)
+	user, err := s.uRepo.Create(ctx, rUser)
 	if err != nil {
 		return domain_user.User{}, err
 	}

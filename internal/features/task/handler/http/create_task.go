@@ -3,6 +3,7 @@ package task_handler_http
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -10,11 +11,12 @@ import (
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
+	"github.com/go-playground/validator/v10"
 )
 
 type CreateTaskRequest struct {
 	Title    string               `json:"title" validate:"required,min=1,max=50"`
-	Priority domain_task.Priority `json:"priority" validate:"omitempty"`
+	Priority domain_task.Priority `json:"priority" validate:"gte=1,lte=3"`
 	Deadline time.Time            `json:"deadline" validate:"required"`
 }
 
@@ -33,7 +35,16 @@ func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	task, err := h.tService.Add(req.Title, req.Priority, req.Deadline)
+	if err := h.validateRequest(req); err != nil {
+		responseHandler.ErrorResponse(
+			http.StatusBadRequest,
+			"validation error",
+			err,
+		)
+		return
+	}
+
+	task, err := h.tService.Add(ctx, req.Title, req.Priority, req.Deadline)
 	if err != nil {
 		if !errors.Is(err, core_errors.ErrInvalidArgs) {
 			responseHandler.ErrorResponse(
@@ -48,4 +59,26 @@ func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 	}
 
 	responseHandler.JSONResponse(task, http.StatusCreated)
+}
+
+func (h *TaskHandler) validateRequest(req CreateTaskRequest) error {
+	if err := h.Validate.Struct(req); err != nil {
+		var validationErrors validator.ValidationErrors
+		if !errors.As(err, &validationErrors) {
+			return err
+		}
+
+		var errs []error
+		for _, err := range validationErrors {
+			errs = append(errs, fmt.Errorf("field %s is %s", err.Field(), err.Tag()))
+		}
+
+		return errors.Join(errs...)
+	}
+
+	if req.Deadline.Before(time.Now()) {
+		return fmt.Errorf("%w: deadline %v is exceeded", core_errors.ErrInvalidArgs, req.Deadline)
+	}
+
+	return nil
 }

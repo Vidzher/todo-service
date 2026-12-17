@@ -1,6 +1,7 @@
 package task_repository_json
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,7 +12,10 @@ import (
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
-func (r *TaskRepository) List(opts ...domain_task.ListOptions) ([]domain_task.Task, error) {
+func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptions) ([]domain_task.Task, error) {
+	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
+	defer cancel()
+
 	cfg := &domain_task.ListConfig{}
 	for _, opt := range opts {
 		opt(cfg)
@@ -29,6 +33,10 @@ func (r *TaskRepository) List(opts ...domain_task.ListOptions) ([]domain_task.Ta
 		if err := json.Unmarshal(data, &tasks); err != nil {
 			return nil, fmt.Errorf("unmarshall %s: %w", r.filePath, err)
 		}
+	}
+
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
 	}
 
 	if cfg.Col != "" && cfg.Cond != "" {

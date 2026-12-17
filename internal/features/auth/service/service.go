@@ -12,6 +12,7 @@ type AuthService struct {
 
 type UserRepository interface {
 	GetByEmail(ctx context.Context, email string) (domain_user.User, error)
+	Create(ctx context.Context, user domain_user.User) (domain_user.User, error)
 }
 
 func NewAuthService(uRepo UserRepository) *AuthService {
