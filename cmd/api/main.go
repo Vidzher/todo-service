@@ -8,6 +8,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Vidzher/todo-service/config"
 	"github.com/Vidzher/todo-service/internal/cache"
 	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_http_middleware "github.com/Vidzher/todo-service/internal/core/http"
@@ -15,6 +16,8 @@ import (
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 	auth_handler_http "github.com/Vidzher/todo-service/internal/features/auth/handler/http"
 	auth_service "github.com/Vidzher/todo-service/internal/features/auth/service"
+	notification_mailer "github.com/Vidzher/todo-service/internal/features/notification/mailer"
+	notification_service "github.com/Vidzher/todo-service/internal/features/notification/service"
 	task_handler_http "github.com/Vidzher/todo-service/internal/features/task/handler/http"
 	task_repository_json "github.com/Vidzher/todo-service/internal/features/task/repository/json"
 	task_service "github.com/Vidzher/todo-service/internal/features/task/service"
@@ -29,8 +32,9 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer cancel()
 
-	loggerCfg := core_logger.NewConfigMust()
-	logger, err := core_logger.NewLogger(loggerCfg)
+	cfg := config.NewConfigMust()
+
+	logger, err := core_logger.NewLogger(cfg)
 	if err != nil {
 		fmt.Printf("failed to init logger: %s", err.Error())
 		os.Exit(1)
@@ -39,18 +43,19 @@ func main() {
 
 	validate := validator.New(validator.WithRequiredStructEnabled())
 
-	httpConfig := core_http_server.NewConfigMust()
-
-	JSONStorage := task_repository_json.NewTaskRepository(httpConfig.TasksPath, httpConfig.OpTimeout)
+	JSONStorage := task_repository_json.NewTaskRepository(cfg.HTTP.TasksPath, cfg.HTTP.OpTimeout)
 	taskService := task_service.NewTaskService(JSONStorage)
 	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService, validate)
 
-	userJSONStorage := user_repository_json.NewUserRepository(httpConfig.UsersPath, httpConfig.OpTimeout)
+	userJSONStorage := user_repository_json.NewUserRepository(cfg.HTTP.UsersPath, cfg.HTTP.OpTimeout)
 	userService := user_service.NewUserService(userJSONStorage)
 	userHTTPHandler := user_handler_http.NewUserHandler(userService, validate)
 
 	authService := auth_service.NewAuthService(userJSONStorage)
 	authHandler := auth_handler_http.NewAuthHandler(authService, validate)
+
+	mailer := notification_mailer.NewMailer(cfg.Notifier.WorkersCount)
+	notificationService := notification_service.NewNotificationService(JSONStorage, mailer, logger)
 
 	userCache := cache.NewCache[int, domain_user.User](
 		time.Duration(time.Duration(5).Minutes()),
@@ -58,7 +63,7 @@ func main() {
 	)
 
 	httpServer := core_http_server.NewHTTPServer(
-		httpConfig,
+		cfg,
 		logger,
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
@@ -73,6 +78,8 @@ func main() {
 	apiVersionRouter.RegisterRoutes(authHandler.Routes()...)
 
 	httpServer.RegisterRouters(apiVersionRouter)
+
+	go notificationService.Run(ctx, cfg.Notifier.Ticker)
 
 	if err := httpServer.Run(ctx); err != nil {
 		logger.Error("failed to start HTTP server: %s", zap.Error(err))

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/Vidzher/todo-service/config"
 	core_http_middleware "github.com/Vidzher/todo-service/internal/core/http"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 	"go.uber.org/zap"
@@ -13,13 +14,13 @@ import (
 
 type HTTPServer struct {
 	mux        *http.ServeMux
-	config     Config
+	config     config.Config
 	logger     *core_logger.Logger
 	middleware []core_http_middleware.Middleware
 }
 
 func NewHTTPServer(
-	cfg Config,
+	cfg config.Config,
 	logger *core_logger.Logger,
 	middleware ...core_http_middleware.Middleware,
 ) *HTTPServer {
@@ -38,7 +39,7 @@ func (s *HTTPServer) Run(ctx context.Context) error {
 	}
 
 	server := &http.Server{
-		Addr:    s.config.Address,
+		Addr:    s.config.HTTP.Address,
 		Handler: handler,
 	}
 
@@ -47,7 +48,7 @@ func (s *HTTPServer) Run(ctx context.Context) error {
 	go func() {
 		defer close(ch)
 
-		s.logger.Warn("start HTTP server on", zap.String("address", s.config.Address))
+		s.logger.Info("start HTTP server on", zap.String("address", s.config.HTTP.Address))
 
 		if err := server.ListenAndServe(); err != nil {
 			if !errors.Is(err, http.ErrServerClosed) {
@@ -65,7 +66,7 @@ func (s *HTTPServer) Run(ctx context.Context) error {
 	case <-ctx.Done():
 		s.logger.Warn("shutdown HTTP server")
 
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), s.config.ShutdownTimeout)
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), s.config.HTTP.ShutdownTimeout)
 		defer cancel()
 
 		if err := server.Shutdown(shutdownCtx); err != nil {
