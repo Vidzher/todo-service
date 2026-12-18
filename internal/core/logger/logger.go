@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/Vidzher/todo-service/config"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )
@@ -25,18 +26,18 @@ func FromContext(ctx context.Context) *Logger {
 	return log
 }
 
-func NewLogger(cfg Config) (*Logger, error) {
+func NewLogger(cfg config.Config) (*Logger, error) {
 	zapLvl := zap.NewAtomicLevel()
-	if err := zapLvl.UnmarshalText([]byte(cfg.Level)); err != nil {
+	if err := zapLvl.UnmarshalText([]byte(cfg.Logger.Level)); err != nil {
 		return nil, fmt.Errorf("unmarshal log level: %w", err)
 	}
 
-	if err := os.MkdirAll(cfg.Directory, 0755); err != nil {
+	if err := os.MkdirAll(cfg.Logger.Directory, 0755); err != nil {
 		return nil, fmt.Errorf("mkdir log directory: %w", err)
 	}
 
 	timestamp := time.Now().UTC().Format(time.RFC3339Nano)
-	logFilePath := filepath.Join(cfg.Directory, fmt.Sprintf("%s.log", timestamp))
+	logFilePath := filepath.Join(cfg.Logger.Directory, fmt.Sprintf("%s.log", timestamp))
 
 	logFile, err := os.OpenFile(logFilePath, os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
