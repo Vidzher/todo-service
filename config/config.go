@@ -22,7 +22,8 @@ type http struct {
 }
 
 type notifier struct {
-	WorkersCount int `envconfig:"NOTIFIER_WORKERS_COUNT" required:"true"`
+	WorkersCount int           `envconfig:"NOTIFIER_WORKERS_COUNT" required:"true"`
+	Ticker       time.Duration `envconfig:"NOTIFIER_TICKER" default:"60s"`
 }
 
 type logger struct {

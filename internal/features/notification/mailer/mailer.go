@@ -1,7 +1,6 @@
 package notification_mailer
 
 import (
-	"context"
 	"fmt"
 	"sync"
 
@@ -24,31 +23,20 @@ func NewMailer(workers int) *Mailer {
 	}
 }
 
-func (m *Mailer) Send(ctx context.Context, tasksCh <-chan []domain_task.Task) {
+func (m *Mailer) Send(taskCh <-chan domain_task.Task, sentCh chan<- domain_task.Task) {
 	m.wg.Add(m.workers)
 
 	for i := 0; i < m.workers; i++ {
 		go func() {
 			defer m.wg.Done()
 
-			for {
-				select {
-				case <-ctx.Done():
-					return
-
-				case tasks, ok := <-tasksCh:
-					if !ok {
-						return
-					}
-
-					for _, task := range tasks {
-						fmt.Printf(
-							"Task `%s` with ID %d was sent!\n",
-							task.Title,
-							task.ID,
-						)
-					}
-				}
+			for task := range taskCh {
+				fmt.Printf(
+					"Task `%s` with ID %d was sent!\n",
+					task.Title,
+					task.ID,
+				)
+				sentCh <- task
 			}
 		}()
 	}

@@ -31,5 +31,5 @@ func main() {
 	mailer := notification_mailer.NewMailer(cfg.Notifier.WorkersCount)
 	service := notification_service.NewNotificationService(taskRepository, mailer, logger)
 
-	service.Run(ctx)
+	service.Run(ctx, cfg.Notifier.Ticker)
 }
