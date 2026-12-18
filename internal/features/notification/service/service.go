@@ -7,6 +7,7 @@ import (
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
+	"go.uber.org/zap"
 )
 
 type SentTasks map[int]struct{}
@@ -42,9 +43,8 @@ func NewNotificationService(
 	}
 }
 
-func (s *NotificationService) Run(ctx context.Context) error {
+func (s *NotificationService) Run(ctx context.Context) {
 	tasksCh := make(chan []domain_task.Task)
-	errCh := make(chan error)
 
 	ticker := time.NewTicker(time.Minute)
 	defer func() {
@@ -53,6 +53,8 @@ func (s *NotificationService) Run(ctx context.Context) error {
 	}()
 
 	go func() {
+		s.Logger.Info("notification serice started")
+
 		for {
 			select {
 			case <-ctx.Done():
@@ -61,25 +63,23 @@ func (s *NotificationService) Run(ctx context.Context) error {
 			case now := <-ticker.C:
 				tasks, err := s.tRepo.DueTime(ctx, now, now.Add(time.Hour))
 				if err != nil {
-					errCh <- err
+					s.Logger.Error("failed to fetch tasks", zap.Error(err))
 					continue
 				}
 
 				tasks = s.filterBySent(tasks)
 				if len(tasks) == 0 {
-					s.Logger.Debug("tasks not found")
+					s.Logger.Info("tasks not found")
 					continue
 				}
 
 				tasksCh <- tasks
-				s.Logger.Debug("tasks sent to pool")
+				s.Logger.Info("tasks sent to pool")
 			}
 		}
 	}()
 
 	s.mailer.Send(ctx, tasksCh)
-
-	return <-errCh
 }
 
 func (s *NotificationService) filterBySent(tasks []domain_task.Task) []domain_task.Task {
