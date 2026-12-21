@@ -16,6 +16,7 @@ type TaskRepository interface {
 	List(ctx context.Context, opts ...domain_task.ListOptions) ([]domain_task.Task, error)
 	Done(ctx context.Context, taskID int) error
 	Delete(ctx context.Context, taskID int) error
+	DueTime(ctx context.Context, from time.Time, to time.Time) ([]domain_task.Task, error)
 }
 
 func NewTaskService(tRepo TaskRepository) *TaskService {
