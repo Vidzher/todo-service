@@ -6,6 +6,7 @@ import (
 	"time"
 
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
+	task_repository "github.com/Vidzher/todo-service/internal/features/task/repository"
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
@@ -18,6 +19,11 @@ func (r *TaskRepository) Done(ctx context.Context, taskID int) error {
 		return err
 	}
 
+	taskModels := make([]task_repository.TaskModel, len(tasks))
+	for i, t := range tasks {
+		taskModels[i] = task_repository.ToModel(t)
+	}
+
 	found := false
 	for i, task := range tasks {
 		if ctx.Err() != nil {
@@ -28,6 +34,10 @@ func (r *TaskRepository) Done(ctx context.Context, taskID int) error {
 			now := time.Now()
 			tasks[i].IsCompleted = true
 			tasks[i].CompletedAt = &now
+
+			taskModels[i].IsCompleted = true
+			taskModels[i].CompletedAt = &now
+
 			found = true
 
 			break
@@ -38,7 +48,7 @@ func (r *TaskRepository) Done(ctx context.Context, taskID int) error {
 		return fmt.Errorf("%w: %d", core_errors.ErrNotFound, taskID)
 	}
 
-	if err := utils.WriteToJSON(tasks, r.filePath); err != nil {
+	if err := utils.WriteToJSON(taskModels, r.filePath); err != nil {
 		return fmt.Errorf("failed to write to JSON: %w", err)
 	}
 

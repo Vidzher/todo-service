@@ -76,13 +76,13 @@ func (d Deadline) Equal(deadline Deadline) bool {
 }
 
 type Task struct {
-	ID          int        `json:"id"`
-	Title       string     `json:"title"`
-	IsCompleted bool       `json:"completed"`
-	CreatedAt   time.Time  `json:"createdAt"`
-	CompletedAt *time.Time `json:"completedAt"`
-	Deadline    Deadline   `json:"deadline"`
-	Priority    Priority   `json:"priority"`
+	ID          int
+	Title       string
+	IsCompleted bool
+	CreatedAt   time.Time
+	CompletedAt *time.Time
+	Deadline    Deadline
+	Priority    Priority
 }
 
 func NewTask(

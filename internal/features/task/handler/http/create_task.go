@@ -11,6 +11,7 @@ import (
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
+	task_handler "github.com/Vidzher/todo-service/internal/features/task/handler"
 	"github.com/go-playground/validator/v10"
 )
 
@@ -60,7 +61,7 @@ func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 		responseHandler.ErrorResponse(http.StatusBadRequest, "create task", err)
 	}
 
-	responseHandler.JSONResponse(task, http.StatusCreated)
+	responseHandler.JSONResponse(task_handler.ToDTO(task), http.StatusCreated)
 }
 
 func (h *TaskHandler) validateRequest(req CreateTaskRequest) error {
