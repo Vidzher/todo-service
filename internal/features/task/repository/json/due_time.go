@@ -32,7 +32,8 @@ func (r *TaskRepository) DueTime(ctx context.Context, from time.Time, to time.Ti
 			continue
 		}
 
-		if task.Deadline.After(from) && task.Deadline.Before(to) {
+		if task.Deadline.Value().After(from) &&
+			task.Deadline.Value().Before(to) {
 			filteredTasks = append(filteredTasks, task)
 		}
 	}

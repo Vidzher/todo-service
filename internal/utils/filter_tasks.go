@@ -30,19 +30,22 @@ func FilterTasks(
 				return false, err
 			}
 
-			targetPriority := domain_task.Priority(rawPriority)
+			targetPriority := domain_task.NewPriority(
+				domain_task.PriorityEnum(rawPriority),
+			)
 			if targetPriority.IsValid() {
-				return t.Priority == targetPriority, nil
+				return t.Priority.Value() == targetPriority.Value(), nil
 			}
 
 			return false, fmt.Errorf("unknown value in property `priority`: %d", targetPriority)
 		},
 
 		"deadline": func(t domain_task.Task, val string) (bool, error) {
-			targetDeadline, err := time.Parse("02-01-2006", val)
+			rawDeadline, err := time.Parse("02-01-2006", val)
 			if err != nil {
 				return false, err
 			}
+			targetDeadline := domain_task.NewDeadline(rawDeadline)
 
 			return t.Deadline.Equal(targetDeadline), nil
 		},

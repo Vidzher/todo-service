@@ -11,7 +11,9 @@ import (
 
 func TestInMemoryList(t *testing.T) {
 	createdAt := time.Date(2026, 12, 9, 10, 0, 0, 0, time.UTC)
-	deadline := time.Date(2026, 12, 10, 10, 0, 0, 0, time.UTC)
+	deadline := domain_task.NewDeadline(
+		time.Date(2026, 12, 10, 10, 0, 0, 0, time.UTC),
+	)
 	timeout := 5 * time.Second
 
 	cases := []struct {
@@ -28,7 +30,7 @@ func TestInMemoryList(t *testing.T) {
 				CreatedAt:   createdAt,
 				CompletedAt: nil,
 				Deadline:    deadline,
-				Priority:    domain_task.Medium,
+				Priority:    domain_task.NewPriority(domain_task.Medium),
 			},
 			mutation: func(tasks []domain_task.Task) []domain_task.Task {
 				tasks[0].Title = "New title"
@@ -44,7 +46,7 @@ func TestInMemoryList(t *testing.T) {
 				CreatedAt:   createdAt,
 				CompletedAt: nil,
 				Deadline:    deadline,
-				Priority:    domain_task.Medium,
+				Priority:    domain_task.NewPriority(domain_task.Medium),
 			},
 			mutation: func(tasks []domain_task.Task) []domain_task.Task {
 				now := time.Now()

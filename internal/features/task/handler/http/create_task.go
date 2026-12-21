@@ -11,13 +11,14 @@ import (
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
+	task_handler "github.com/Vidzher/todo-service/internal/features/task/handler"
 	"github.com/go-playground/validator/v10"
 )
 
 type CreateTaskRequest struct {
-	Title    string               `json:"title" validate:"required,min=1,max=50"`
-	Priority domain_task.Priority `json:"priority" validate:"gte=1,lte=3"`
-	Deadline time.Time            `json:"deadline" validate:"required"`
+	Title    string                   `json:"title" validate:"required,min=1,max=50"`
+	Priority domain_task.PriorityEnum `json:"priority" validate:"gte=1,lte=3"`
+	Deadline time.Time                `json:"deadline" validate:"required"`
 }
 
 func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
@@ -44,7 +45,9 @@ func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	task, err := h.tService.Add(ctx, req.Title, req.Priority, req.Deadline)
+	t := domain_task.NewTask(req.Title, req.Deadline, req.Priority)
+
+	task, err := h.tService.Add(ctx, t)
 	if err != nil {
 		if !errors.Is(err, core_errors.ErrInvalidArgs) {
 			responseHandler.ErrorResponse(
@@ -58,7 +61,7 @@ func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 		responseHandler.ErrorResponse(http.StatusBadRequest, "create task", err)
 	}
 
-	responseHandler.JSONResponse(task, http.StatusCreated)
+	responseHandler.JSONResponse(task_handler.ToDTO(task), http.StatusCreated)
 }
 
 func (h *TaskHandler) validateRequest(req CreateTaskRequest) error {

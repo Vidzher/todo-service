@@ -9,6 +9,7 @@ import (
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
+	task_repository "github.com/Vidzher/todo-service/internal/features/task/repository"
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
@@ -21,7 +22,7 @@ func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptio
 		opt(cfg)
 	}
 
-	var tasks []domain_task.Task
+	var tasksModels []task_repository.TaskModel
 
 	data, err := os.ReadFile(r.filePath)
 	if err != nil {
@@ -30,13 +31,18 @@ func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptio
 		}
 
 	} else if len(data) > 0 {
-		if err := json.Unmarshal(data, &tasks); err != nil {
+		if err := json.Unmarshal(data, &tasksModels); err != nil {
 			return nil, fmt.Errorf("unmarshall %s: %w", r.filePath, err)
 		}
 	}
 
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
+	}
+
+	tasks := make([]domain_task.Task, len(tasksModels))
+	for i, t := range tasksModels {
+		tasks[i] = task_repository.ToDomain(t)
 	}
 
 	if cfg.Col != "" && cfg.Cond != "" {

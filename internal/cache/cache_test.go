@@ -86,7 +86,7 @@ func TestCacheRace(t *testing.T) {
 	var wg sync.WaitGroup
 
 	wg.Add(goroutines)
-	for i := 0; i < goroutines; i++ {
+	for i := range goroutines {
 		go func() {
 			defer wg.Done()
 

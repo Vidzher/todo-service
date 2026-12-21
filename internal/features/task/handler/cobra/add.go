@@ -35,7 +35,9 @@ func (h *TaskHandler) Add(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fmt.Errorf("add task: %w", err)
 	}
-	_, err = h.tService.Add(ctx, title, priority, d)
+
+	task := domain_task.NewTask(title, d, priority)
+	_, err = h.tService.Add(ctx, task)
 	if err != nil {
 		return fmt.Errorf("add task: %w", err)
 	}
@@ -60,7 +62,7 @@ func validateDeadline(deadline string) (time.Time, error) {
 	return dParsed, nil
 }
 
-func parsePriority(rawPriority string) (domain_task.Priority, error) {
+func parsePriority(rawPriority string) (domain_task.PriorityEnum, error) {
 	switch rawPriority {
 	case "low":
 		return domain_task.Low, nil

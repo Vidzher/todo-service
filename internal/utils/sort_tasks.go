@@ -27,7 +27,7 @@ func SortTasks(
 		},
 
 		"priority": func(a, b domain_task.Task) int {
-			return cmp.Compare(a.Priority, b.Priority)
+			return cmp.Compare(a.Priority.Value(), b.Priority.Value())
 		},
 
 		"deadline": func(a, b domain_task.Task) int {

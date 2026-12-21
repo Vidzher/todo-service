@@ -23,14 +23,7 @@ func NewTaskService(tRepo TaskRepository) *TaskService {
 	return &TaskService{tRepo: tRepo}
 }
 
-func (s *TaskService) Add(
-	ctx context.Context,
-	title string,
-	priority domain_task.Priority,
-	deadline time.Time,
-) (domain_task.Task, error) {
-	task := domain_task.NewTask(title, deadline, priority)
-
+func (s *TaskService) Add(ctx context.Context, task domain_task.Task) (domain_task.Task, error) {
 	task, err := s.tRepo.Add(ctx, task)
 	if err != nil {
 		return domain_task.Task{}, err

@@ -62,7 +62,7 @@ func printList(tasks []domain_task.Task) {
 			truncate(task.Title, 30),
 			task.Priority,
 			task.CreatedAt.Format("02-01-2006"),
-			task.Deadline.Format("02-01-2006"),
+			task.Deadline.Value().Format("02-01-2006"),
 		)
 	}
 }

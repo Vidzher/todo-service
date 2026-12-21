@@ -3,7 +3,6 @@ package task_handler_http
 import (
 	"context"
 	"net/http"
-	"time"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 	core_http_server "github.com/Vidzher/todo-service/internal/core/http/server"
@@ -18,12 +17,7 @@ type TaskHandler struct {
 }
 
 type TaskService interface {
-	Add(
-		ctx context.Context,
-		title string,
-		priority domain_task.Priority,
-		deadline time.Time,
-	) (domain_task.Task, error)
+	Add(ctx context.Context, task domain_task.Task) (domain_task.Task, error)
 	// TODO: change way to pass args
 	ListPage(
 		ctx context.Context,
