@@ -34,8 +34,8 @@ func TestNotificationRace(t *testing.T) {
 			IsCompleted: false,
 			CreatedAt:   createdAt,
 			CompletedAt: nil,
-			Deadline:    createdAt.Add(1 * time.Hour),
-			Priority:    2,
+			Deadline:    domain_task.NewDeadline(createdAt.Add(1 * time.Hour)),
+			Priority:    domain_task.NewPriority(domain_task.Medium),
 		},
 	}
 
@@ -54,7 +54,7 @@ func TestNotificationRace(t *testing.T) {
 		Return(tasks, nil)
 
 	wg.Add(goroutines)
-	for i := 0; i < goroutines; i++ {
+	for range goroutines {
 		go func() {
 			defer wg.Done()
 			service.Run(ctx, duration)

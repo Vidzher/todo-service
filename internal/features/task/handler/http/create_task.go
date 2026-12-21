@@ -15,9 +15,9 @@ import (
 )
 
 type CreateTaskRequest struct {
-	Title    string               `json:"title" validate:"required,min=1,max=50"`
-	Priority domain_task.Priority `json:"priority" validate:"gte=1,lte=3"`
-	Deadline time.Time            `json:"deadline" validate:"required"`
+	Title    string                   `json:"title" validate:"required,min=1,max=50"`
+	Priority domain_task.PriorityEnum `json:"priority" validate:"gte=1,lte=3"`
+	Deadline time.Time                `json:"deadline" validate:"required"`
 }
 
 func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
@@ -44,7 +44,9 @@ func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	task, err := h.tService.Add(ctx, req.Title, req.Priority, req.Deadline)
+	t := domain_task.NewTask(req.Title, req.Deadline, req.Priority)
+
+	task, err := h.tService.Add(ctx, t)
 	if err != nil {
 		if !errors.Is(err, core_errors.ErrInvalidArgs) {
 			responseHandler.ErrorResponse(

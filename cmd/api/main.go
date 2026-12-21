@@ -56,6 +56,7 @@ func main() {
 
 	mailer := notification_mailer.NewMailer(cfg.Notifier.WorkersCount)
 	notificationService := notification_service.NewNotificationService(JSONStorage, mailer, logger)
+	_ = notificationService
 
 	userCache := cache.NewCache[int, domain_user.User](
 		time.Duration(time.Duration(5).Minutes()),
@@ -78,8 +79,6 @@ func main() {
 	apiVersionRouter.RegisterRoutes(authHandler.Routes()...)
 
 	httpServer.RegisterRouters(apiVersionRouter)
-
-	go notificationService.Run(ctx, cfg.Notifier.Ticker)
 
 	if err := httpServer.Run(ctx); err != nil {
 		logger.Error("failed to start HTTP server: %s", zap.Error(err))

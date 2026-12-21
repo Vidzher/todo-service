@@ -6,17 +6,41 @@ import (
 	"github.com/Vidzher/todo-service/internal/core/domain"
 )
 
-type Priority int8
+type PriorityEnum int
 
 const (
-	Unspecified Priority = iota
+	Unspecified PriorityEnum = iota
 	Low
 	Medium
 	High
 )
 
+type Priority struct {
+	value PriorityEnum
+}
+
+func NewPriority(value PriorityEnum) Priority {
+	switch value {
+	case Low:
+		return Priority{value: Low}
+
+	case Medium:
+		return Priority{value: Medium}
+
+	case High:
+		return Priority{value: High}
+
+	default:
+		return Priority{value: Unspecified}
+	}
+}
+
+func (p Priority) Value() PriorityEnum {
+	return p.value
+}
+
 func (p Priority) IsValid() bool {
-	switch p {
+	switch p.value {
 	case Low:
 		return true
 
@@ -31,20 +55,40 @@ func (p Priority) IsValid() bool {
 	}
 }
 
+type Deadline struct {
+	value time.Time
+}
+
+func NewDeadline(deadline time.Time) Deadline {
+	return Deadline{value: deadline}
+}
+
+func (d Deadline) Value() time.Time {
+	return d.value
+}
+
+func (d Deadline) Compare(deadline Deadline) int {
+	return d.value.Compare(deadline.Value())
+}
+
+func (d Deadline) Equal(deadline Deadline) bool {
+	return d.value.Equal(deadline.Value())
+}
+
 type Task struct {
 	ID          int        `json:"id"`
 	Title       string     `json:"title"`
 	IsCompleted bool       `json:"completed"`
 	CreatedAt   time.Time  `json:"createdAt"`
 	CompletedAt *time.Time `json:"completedAt"`
-	Deadline    time.Time  `json:"deadline"`
+	Deadline    Deadline   `json:"deadline"`
 	Priority    Priority   `json:"priority"`
 }
 
 func NewTask(
 	title string,
 	deadline time.Time,
-	priority Priority,
+	priority PriorityEnum,
 ) Task {
 	return Task{
 		ID:          domain.UninitializedID,
@@ -52,8 +96,8 @@ func NewTask(
 		IsCompleted: false,
 		CreatedAt:   time.Now(),
 		CompletedAt: nil,
-		Deadline:    deadline,
-		Priority:    priority,
+		Deadline:    NewDeadline(deadline),
+		Priority:    NewPriority(priority),
 	}
 }
 
