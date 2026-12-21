@@ -37,7 +37,9 @@ func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptio
 	}
 
 	if ctx.Err() != nil {
-		return nil, ctx.Err()
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			return nil, core_errors.ErrTimeout
+		}
 	}
 
 	tasks := make([]domain_task.Task, len(tasksModels))

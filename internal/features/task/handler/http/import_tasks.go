@@ -1,0 +1,84 @@
+package task_handler_http
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+
+	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
+	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
+	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
+	task_handler "github.com/Vidzher/todo-service/internal/features/task/handler"
+	"github.com/go-playground/validator/v10"
+)
+
+type ImportTasksRequest struct {
+	URLs []string `json:"urls" validate:"required,min=1,unique,dive,required,http_url"`
+}
+
+func (h *TaskHandler) ImportTasks(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	logger := core_logger.FromContext(ctx)
+	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
+
+	var req ImportTasksRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		responseHandler.ErrorResponse(
+			http.StatusInternalServerError,
+			"cannot decode json",
+			err,
+		)
+		return
+	}
+
+	if err := h.Validate.Struct(req); err != nil {
+		var validationErrors validator.ValidationErrors
+		if !errors.As(err, &validationErrors) {
+			responseHandler.ErrorResponse(
+				http.StatusBadRequest,
+				"validation error",
+				err,
+			)
+			return
+		}
+
+		var errs []error
+		for _, err := range validationErrors {
+			errs = append(errs, fmt.Errorf("field %s is %s", err.Field(), err.Tag()))
+		}
+
+		responseHandler.ErrorResponse(
+			http.StatusBadRequest,
+			"validation error",
+			errors.Join(errs...),
+		)
+		return
+	}
+
+	data, err := h.tService.ImportTasks(ctx, req.URLs)
+	if err != nil {
+		if errors.Is(err, core_errors.ErrTimeout) {
+			responseHandler.ErrorResponse(
+				http.StatusRequestTimeout,
+				"request timeout",
+				err,
+			)
+			return
+		}
+
+		responseHandler.ErrorResponse(
+			http.StatusInternalServerError,
+			"something went wrong",
+			err,
+		)
+		return
+	}
+
+	var tasks []task_handler.TaskDTO
+	for _, d := range data {
+		tasks = append(tasks, task_handler.ToDTO(d))
+	}
+
+	responseHandler.JSONResponse(tasks, http.StatusCreated)
+}
