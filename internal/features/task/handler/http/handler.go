@@ -26,6 +26,7 @@ type TaskService interface {
 	) (pagination.Page[domain_task.Task], error)
 	Delete(ctx context.Context, taskID int) error
 	Done(ctx context.Context, taskID int) error
+	ImportTasks(ctx context.Context, urls []string) ([]domain_task.Task, error)
 }
 
 func NewTaskHandler(tService TaskService, validate *validator.Validate) *TaskHandler {
@@ -53,6 +54,11 @@ func (h *TaskHandler) Routes() []core_http_server.Route {
 			Method:  http.MethodDelete,
 			Path:    "/task/{id}",
 			Handler: h.DeleteTask,
+		},
+		{
+			Method:  http.MethodPost,
+			Path:    "/tasks/import",
+			Handler: h.ImportTasks,
 		},
 	}
 

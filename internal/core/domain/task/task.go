@@ -1,9 +1,13 @@
 package domain_task
 
 import (
+	"errors"
+	"fmt"
+	"strings"
 	"time"
 
 	"github.com/Vidzher/todo-service/internal/core/domain"
+	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 )
 
 type PriorityEnum int
@@ -110,6 +114,35 @@ func (t *Task) Clone() Task {
 	}
 
 	return *clone
+}
+
+func (t *Task) Validate() error {
+	var errs []error
+	if strings.TrimSpace(t.Title) == "" ||
+		len(strings.TrimSpace(t.Title)) < 1 ||
+		len(strings.TrimSpace(t.Title)) > 50 {
+
+		errs = append(errs, fmt.Errorf(
+			"title must contains from 1 to 50 chars: %w",
+			core_errors.ErrInvalidArgs,
+		))
+	}
+
+	if !t.Priority.IsValid() {
+		errs = append(errs, fmt.Errorf(
+			"unspecified priroity: %w",
+			core_errors.ErrInvalidArgs,
+		))
+	}
+
+	if t.Deadline.Value().Before(time.Now()) {
+		errs = append(errs, fmt.Errorf(
+			"deadline is exceeded: %w",
+			core_errors.ErrInvalidArgs,
+		))
+	}
+
+	return errors.Join(errs...)
 }
 
 type ListConfig struct {

@@ -25,3 +25,6 @@ packages:
   github.com/Vidzher/todo-service/internal/features/notification/service:
     interfaces:
       TaskRepository:
+  github.com/Vidzher/todo-service/internal/features/task/service:
+    interfaces:
+      TaskRepository:
