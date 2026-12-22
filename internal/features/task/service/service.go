@@ -30,6 +30,10 @@ func NewTaskService(tRepo TaskRepository, importer TaskImporter) *TaskService {
 }
 
 func (s *TaskService) Add(ctx context.Context, task domain_task.Task) (domain_task.Task, error) {
+	if err := task.Validate(); err != nil {
+		return domain_task.Task{}, err
+	}
+
 	task, err := s.tRepo.Add(ctx, task)
 	if err != nil {
 		return domain_task.Task{}, err
