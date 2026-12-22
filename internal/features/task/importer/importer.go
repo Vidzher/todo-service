@@ -70,7 +70,7 @@ func (i *TaskImporter) Import(ctx context.Context, urls []string) ([]domain_task
 		importedTasks = append(importedTasks, tmp...)
 	}
 
-	return toDomain(importedTasks), nil
+	return toDomain(importedTasks)
 }
 
 func (s *TaskImporter) fetchUrl(ctx context.Context, client *http.Client, url string) ([]byte, error) {
@@ -102,7 +102,7 @@ func (s *TaskImporter) fetchUrl(ctx context.Context, client *http.Client, url st
 	return data, nil
 }
 
-func toDomain(imported []ImportedTask) []domain_task.Task {
+func toDomain(imported []ImportedTask) ([]domain_task.Task, error) {
 	tasks := make([]domain_task.Task, len(imported))
 
 	for i, t := range imported {
@@ -115,8 +115,13 @@ func toDomain(imported []ImportedTask) []domain_task.Task {
 			Deadline:    domain_task.NewDeadline(t.Deadline),
 			Priority:    domain_task.NewPriority(t.Priority),
 		}
+
+		if err := domainTask.Validate(); err != nil {
+			return nil, fmt.Errorf("import task: %w", err)
+		}
+
 		tasks[i] = domainTask
 	}
 
-	return tasks
+	return tasks, nil
 }

@@ -67,6 +67,15 @@ func (h *TaskHandler) ImportTasks(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		if errors.Is(err, core_errors.ErrInvalidArgs) {
+			responseHandler.ErrorResponse(
+				http.StatusBadRequest,
+				"validation error",
+				err,
+			)
+			return
+		}
+
 		responseHandler.ErrorResponse(
 			http.StatusInternalServerError,
 			"something went wrong",
