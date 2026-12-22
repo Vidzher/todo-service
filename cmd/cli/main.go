@@ -21,7 +21,7 @@ var (
 
 func main() {
 	JSONStorage := task_repository_json.NewTaskRepository("tasks.json", 5*time.Second)
-	service := task_service.NewTaskService(JSONStorage)
+	service := task_service.NewTaskService(JSONStorage, nil)
 	handler := task_handler_cobra.NewTaskHandler(service)
 
 	rootCmd := &cobra.Command{

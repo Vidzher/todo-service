@@ -19,6 +19,7 @@ import (
 	notification_mailer "github.com/Vidzher/todo-service/internal/features/notification/mailer"
 	notification_service "github.com/Vidzher/todo-service/internal/features/notification/service"
 	task_handler_http "github.com/Vidzher/todo-service/internal/features/task/handler/http"
+	task_importer "github.com/Vidzher/todo-service/internal/features/task/importer"
 	task_repository_json "github.com/Vidzher/todo-service/internal/features/task/repository/json"
 	task_service "github.com/Vidzher/todo-service/internal/features/task/service"
 	user_handler_http "github.com/Vidzher/todo-service/internal/features/user/handler/http"
@@ -43,8 +44,10 @@ func main() {
 
 	validate := validator.New(validator.WithRequiredStructEnabled())
 
+	tasksImporter := task_importer.NewTaskImporter(cfg.Importer.Limit, cfg.HTTP.OpTimeout)
+
 	JSONStorage := task_repository_json.NewTaskRepository(cfg.HTTP.TasksPath, cfg.HTTP.OpTimeout)
-	taskService := task_service.NewTaskService(JSONStorage)
+	taskService := task_service.NewTaskService(JSONStorage, tasksImporter)
 	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService, validate)
 
 	userJSONStorage := user_repository_json.NewUserRepository(cfg.HTTP.UsersPath, cfg.HTTP.OpTimeout)

@@ -2,7 +2,6 @@ package task_repository_json
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
@@ -10,25 +9,23 @@ import (
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
-// TODO: fix ID collissions
-func (r *TaskRepository) Import(ctx context.Context, data [][]byte) ([]domain_task.Task, error) {
-	tasks, err := r.List(ctx)
+func (r *TaskRepository) Import(
+	ctx context.Context,
+	tasks []domain_task.Task,
+) ([]domain_task.Task, error) {
+	taskList, err := r.List(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	taskModels := make([]task_repository.TaskModel, len(tasks))
-	for i, t := range tasks {
-		taskModels[i] = task_repository.ToModel(t)
+	for _, t := range tasks {
+		t.ID = taskList[len(taskList)-1].ID + 1
+		taskList = append(taskList, t)
 	}
 
-	for _, d := range data {
-		var tmp []task_repository.TaskModel
-		if err := json.Unmarshal(d, &tmp); err != nil {
-			return nil, err
-		}
-
-		taskModels = append(taskModels, tmp...)
+	taskModels := make([]task_repository.TaskModel, len(taskList))
+	for i, t := range taskList {
+		taskModels[i] = task_repository.ToModel(t)
 	}
 
 	if err := utils.WriteToJSON(taskModels, r.filePath); err != nil {
@@ -40,5 +37,5 @@ func (r *TaskRepository) Import(ctx context.Context, data [][]byte) ([]domain_ta
 		result = append(result, task_repository.ToDomain(t))
 	}
 
-	return tasks, nil
+	return result, nil
 }

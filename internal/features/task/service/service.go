@@ -8,7 +8,8 @@ import (
 )
 
 type TaskService struct {
-	tRepo TaskRepository
+	tRepo    TaskRepository
+	importer TaskImporter
 }
 
 type TaskRepository interface {
@@ -17,11 +18,15 @@ type TaskRepository interface {
 	Done(ctx context.Context, taskID int) error
 	Delete(ctx context.Context, taskID int) error
 	DueTime(ctx context.Context, from time.Time, to time.Time) ([]domain_task.Task, error)
-	Import(ctx context.Context, data [][]byte) ([]domain_task.Task, error)
+	Import(ctx context.Context, data []domain_task.Task) ([]domain_task.Task, error)
 }
 
-func NewTaskService(tRepo TaskRepository) *TaskService {
-	return &TaskService{tRepo: tRepo}
+type TaskImporter interface {
+	Import(ctx context.Context, urls []string) ([]domain_task.Task, error)
+}
+
+func NewTaskService(tRepo TaskRepository, importer TaskImporter) *TaskService {
+	return &TaskService{tRepo: tRepo, importer: importer}
 }
 
 func (s *TaskService) Add(ctx context.Context, task domain_task.Task) (domain_task.Task, error) {

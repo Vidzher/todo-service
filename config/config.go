@@ -11,6 +11,7 @@ type Config struct {
 	HTTP     http
 	Notifier notifier
 	Logger   logger
+	Importer importer
 }
 
 type http struct {
@@ -29,6 +30,10 @@ type notifier struct {
 type logger struct {
 	Level     string `envconfig:"LOG_LEVEL" required:"true"`
 	Directory string `envconfig:"LOG_DIRECTORY" required:"true"`
+}
+
+type importer struct {
+	Limit int `envconfig:"IMPORTER_GROUP_LIMIT" required:"true"`
 }
 
 func NewConfigMust() Config {
