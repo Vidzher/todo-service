@@ -11,6 +11,7 @@ import (
 
 	"github.com/Vidzher/todo-service/internal/core/domain"
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -33,6 +34,10 @@ func NewTaskImporter(limit int, timeout time.Duration) *TaskImporter {
 }
 
 func (i *TaskImporter) Import(ctx context.Context, urls []string) ([]domain_task.Task, error) {
+	if len(urls) == 0 {
+		return nil, fmt.Errorf("empty urls: %w", core_errors.ErrInvalidArgs)
+	}
+
 	var mu sync.Mutex
 
 	result := make([][]byte, 0, cap(urls))
@@ -81,7 +86,12 @@ func (s *TaskImporter) fetchUrl(ctx context.Context, client *http.Client, url st
 
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch %s: %w", url, err)
+		return nil, fmt.Errorf(
+			"failed to fetch %s: %v: %w",
+			url,
+			err,
+			core_errors.ErrInvalidArgs,
+		)
 	}
 	defer resp.Body.Close()
 
