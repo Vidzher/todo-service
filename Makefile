@@ -17,7 +17,10 @@ build:
 	go build -o cli ./cmd/cli
 
 test:
-	go test -v ./...
+	go test -v -cover -coverprofile=cover.out ./...
+
+test-report:
+	go tool cover -html=cover.out
 
 errcheck:
 	errcheck --verbose ./...
