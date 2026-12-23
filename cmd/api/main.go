@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"fmt"
+	"net/http"
+	"net/http/pprof"
 	"os"
 	"os/signal"
 	"syscall"
@@ -62,7 +64,7 @@ func main() {
 	_ = notificationService
 
 	userCache := cache.NewCache[int, domain_user.User](
-		time.Duration(time.Duration(5).Minutes()),
+		5*time.Minute,
 		nil,
 	)
 
@@ -82,6 +84,26 @@ func main() {
 	apiVersionRouter.RegisterRoutes(authHandler.Routes()...)
 
 	httpServer.RegisterRouters(apiVersionRouter)
+
+	pprofMux := http.NewServeMux()
+
+	pprofMux.HandleFunc("/debug/pprof/", pprof.Index)
+	pprofMux.HandleFunc("/debug/pprof/cmdline", pprof.Cmdline)
+	pprofMux.HandleFunc("/debug/pprof/profile", pprof.Profile)
+	pprofMux.HandleFunc("/debug/pprof/symbol", pprof.Symbol)
+	pprofMux.HandleFunc("/debug/pprof/trace", pprof.Trace)
+
+	pprofMux.Handle("/debug/pprof/heap", pprof.Handler("heap"))
+	pprofMux.Handle("/debug/pprof/goroutine", pprof.Handler("goroutine"))
+	pprofMux.Handle("/debug/pprof/allocs", pprof.Handler("allocs"))
+	pprofMux.Handle("/debug/pprof/block", pprof.Handler("block"))
+	pprofMux.Handle("/debug/pprof/mutex", pprof.Handler("mutex"))
+
+	go func() {
+		if err := http.ListenAndServe("127.0.0.1:6060", pprofMux); err != nil {
+			logger.Error("pprof server stopped", zap.Error(err))
+		}
+	}()
 
 	if err := httpServer.Run(ctx); err != nil {
 		logger.Error("failed to start HTTP server: %s", zap.Error(err))

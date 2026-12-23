@@ -22,7 +22,7 @@ func (c *fakeClock) Advance(delta time.Duration) {
 }
 
 func TestCacheTTLExpiration(t *testing.T) {
-	ttl := time.Duration(5 * time.Minute)
+	ttl := 5 * time.Minute
 	user := domain_user.NewUser(1, "test", "test@mail.com")
 
 	cases := []struct {
@@ -35,16 +35,16 @@ func TestCacheTTLExpiration(t *testing.T) {
 	}{
 		{
 			name:        "Expired cache",
-			timeD1:      time.Duration(2 * time.Minute),
-			timeD2:      time.Duration(5 * time.Minute),
+			timeD1:      2 * time.Minute,
+			timeD2:      5 * time.Minute,
 			firstCheck:  true,
 			secondCheck: true,
 			result:      false,
 		},
 		{
 			name:        "Live cache",
-			timeD1:      time.Duration(2 * time.Minute),
-			timeD2:      time.Duration(1 * time.Minute),
+			timeD1:      2 * time.Minute,
+			timeD2:      1 * time.Minute,
 			firstCheck:  true,
 			secondCheck: true,
 			result:      true,
