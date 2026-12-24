@@ -48,6 +48,7 @@ func TestNotificationRace(t *testing.T) {
 	tRepo.EXPECT().
 		DueTime(
 			mock.Anything,
+			0,
 			mock.AnythingOfType("time.Time"),
 			mock.AnythingOfType("time.Time"),
 		).

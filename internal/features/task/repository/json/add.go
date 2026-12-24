@@ -9,11 +9,11 @@ import (
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
-func (r *TaskRepository) Add(ctx context.Context, task domain_task.Task) (domain_task.Task, error) {
+func (r *TaskRepository) Add(ctx context.Context, userID int, task domain_task.Task) (domain_task.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
 	defer cancel()
 
-	tasks, err := r.List(ctx)
+	tasks, err := r.List(ctx, userID)
 	if err != nil {
 		return domain_task.Task{}, err
 	}
@@ -38,6 +38,8 @@ func (r *TaskRepository) Add(ctx context.Context, task domain_task.Task) (domain
 	if err := utils.WriteToJSON(taskModels, r.filePath); err != nil {
 		return domain_task.Task{}, errors.New("failed to write to JSON")
 	}
+
+	r.cache.Delete(userID)
 
 	return task, nil
 }

@@ -11,9 +11,10 @@ import (
 
 func (r *TaskRepository) Import(
 	ctx context.Context,
+	userID int,
 	tasks []domain_task.Task,
 ) ([]domain_task.Task, error) {
-	taskList, err := r.List(ctx)
+	taskList, err := r.List(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -36,6 +37,8 @@ func (r *TaskRepository) Import(
 	for _, t := range taskModels {
 		result = append(result, task_repository.ToDomain(t))
 	}
+
+	r.cache.Delete(userID)
 
 	return result, nil
 }

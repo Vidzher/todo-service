@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
@@ -20,6 +21,7 @@ type ImportTasksRequest struct {
 func (h *TaskHandler) ImportTasks(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	logger := core_logger.FromContext(ctx)
+	userID := domain_user.FromContext(ctx).ID
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
 	var req ImportTasksRequest
@@ -56,7 +58,7 @@ func (h *TaskHandler) ImportTasks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data, err := h.tService.ImportTasks(ctx, req.URLs)
+	data, err := h.tService.ImportTasks(ctx, userID, req.URLs)
 	if err != nil {
 		if errors.Is(err, core_errors.ErrTimeout) {
 			responseHandler.ErrorResponse(

@@ -1,0 +1,27 @@
+pools:
+  - id: todo-service                 # идентификатор инстанс пула
+    gun:
+      type: http                     # тип генератора
+      target: localhost:5050         # ... далее идут настройки генератора. Зависят от его типа
+    ammo:
+      type: uri                      # тип провайдера
+      file: ./ammo.uri               # ... далее идут настройки провайдера. Зависят от его типа
+      headers:
+        - "[Cookie: user-id=1]"
+        - "[User-Agent: pandora]"
+    result:
+      type: phout                    # тип агрегатора (phout - совместим Yandex.Tank)
+      destination: ./phout.log       # report file name
+
+    rps-per-instance: false          # секция rps считается для каждого инстанса или для всего теста. false - для всего теста
+    discard_overflow: true           # строгое следование генератором расписания запросов
+
+    rps:                             # планировщик нагрузки
+      type: line                     # тип планировщика
+      from: 10                        # ... далее идут настройки планировщика. Зависят от его типа
+      to: 50
+      duration: 60s
+
+    startup:                         # запуск инстансов
+      type: once                     # тип профиля запуска инстансов
+      times: 1                      # ... далее идут настройки планировщика. Зависят от его типа

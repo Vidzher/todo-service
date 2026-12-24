@@ -2,6 +2,7 @@ include .env
 export
 
 export PROJECT_ROOT=${shell pwd}
+PPROFDIR=$(PROJECT_ROOT)/out/pprof
 
 run-api:
 	@export LOG_DIRECTORY=${PROJECT_ROOT}/out/logs/api && \
@@ -36,3 +37,9 @@ env-port-forward:
 
 env-port-close:
 	docker compose down port-forwarder	
+
+cpuprof:
+	(PPROF_TMPDIR=${PPROFDIR} go tool pprof -http :8082 -seconds 50 http://127.0.0.1:6060/debug/pprof/profile)
+
+memprof:
+	(PPROF_TMPDIR=${PPROFDIR} go tool pprof -http :8082 -seconds 50 http://127.0.0.1:6060/debug/pprof/heap)

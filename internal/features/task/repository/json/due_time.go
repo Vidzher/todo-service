@@ -9,11 +9,11 @@ import (
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 )
 
-func (r *TaskRepository) DueTime(ctx context.Context, from time.Time, to time.Time) ([]domain_task.Task, error) {
+func (r *TaskRepository) DueTime(ctx context.Context, userID int, from time.Time, to time.Time) ([]domain_task.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
 	defer cancel()
 
-	tasks, err := r.List(ctx)
+	tasks, err := r.List(ctx, userID)
 	if err != nil {
 		return nil, err
 	}

@@ -13,12 +13,16 @@ type TaskService struct {
 }
 
 type TaskRepository interface {
-	Add(ctx context.Context, task domain_task.Task) (domain_task.Task, error)
-	List(ctx context.Context, opts ...domain_task.ListOptions) ([]domain_task.Task, error)
-	Done(ctx context.Context, taskID int) error
-	Delete(ctx context.Context, taskID int) error
-	DueTime(ctx context.Context, from time.Time, to time.Time) ([]domain_task.Task, error)
-	Import(ctx context.Context, data []domain_task.Task) ([]domain_task.Task, error)
+	Add(ctx context.Context, userID int, task domain_task.Task) (domain_task.Task, error)
+	List(
+		ctx context.Context,
+		userID int,
+		opts ...domain_task.ListOptions,
+	) ([]domain_task.Task, error)
+	Done(ctx context.Context, userID int, taskID int) error
+	Delete(ctx context.Context, userID int, taskID int) error
+	DueTime(ctx context.Context, userID int, from time.Time, to time.Time) ([]domain_task.Task, error)
+	Import(ctx context.Context, userID int, data []domain_task.Task) ([]domain_task.Task, error)
 }
 
 type TaskImporter interface {
@@ -29,12 +33,12 @@ func NewTaskService(tRepo TaskRepository, importer TaskImporter) *TaskService {
 	return &TaskService{tRepo: tRepo, importer: importer}
 }
 
-func (s *TaskService) Add(ctx context.Context, task domain_task.Task) (domain_task.Task, error) {
+func (s *TaskService) Add(ctx context.Context, userID int, task domain_task.Task) (domain_task.Task, error) {
 	if err := task.Validate(); err != nil {
 		return domain_task.Task{}, err
 	}
 
-	task, err := s.tRepo.Add(ctx, task)
+	task, err := s.tRepo.Add(ctx, userID, task)
 	if err != nil {
 		return domain_task.Task{}, err
 	}
@@ -42,18 +46,22 @@ func (s *TaskService) Add(ctx context.Context, task domain_task.Task) (domain_ta
 	return task, nil
 }
 
-func (s *TaskService) List(ctx context.Context, col, sortdir, condition string) ([]domain_task.Task, error) {
+func (s *TaskService) List(
+	ctx context.Context,
+	userID int,
+	col, sortdir, condition string,
+) ([]domain_task.Task, error) {
 	var opts []domain_task.ListOptions
 	opts = append(opts, domain_task.WithSort(col, sortdir))
 	opts = append(opts, domain_task.WithFilter(col, condition))
 
-	return s.tRepo.List(ctx, opts...)
+	return s.tRepo.List(ctx, userID, opts...)
 }
 
-func (s *TaskService) Done(ctx context.Context, taskID int) error {
-	return s.tRepo.Done(ctx, taskID)
+func (s *TaskService) Done(ctx context.Context, userID int, taskID int) error {
+	return s.tRepo.Done(ctx, userID, taskID)
 }
 
-func (s *TaskService) Delete(ctx context.Context, taskID int) error {
-	return s.tRepo.Delete(ctx, taskID)
+func (s *TaskService) Delete(ctx context.Context, userID int, taskID int) error {
+	return s.tRepo.Delete(ctx, userID, taskID)
 }

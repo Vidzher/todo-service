@@ -8,6 +8,7 @@ import (
 	"time"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
@@ -24,6 +25,7 @@ type CreateTaskRequest struct {
 func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	logger := core_logger.FromContext(ctx)
+	userID := domain_user.FromContext(ctx).ID
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
 	var req CreateTaskRequest
@@ -47,7 +49,7 @@ func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 
 	t := domain_task.NewTask(req.Title, req.Deadline, req.Priority)
 
-	task, err := h.tService.Add(ctx, t)
+	task, err := h.tService.Add(ctx, userID, t)
 	if err != nil {
 		if !errors.Is(err, core_errors.ErrInvalidArgs) {
 			responseHandler.ErrorResponse(

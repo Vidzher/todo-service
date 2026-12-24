@@ -9,10 +9,11 @@ import (
 
 func (s *TaskService) ListPage(
 	ctx context.Context,
+	userID int,
 	col, sortdir, cond string,
 	limit, offset int,
 ) (pagination.Page[domain_task.Task], error) {
-	tasks, err := s.List(ctx, col, sortdir, cond)
+	tasks, err := s.List(ctx, userID, col, sortdir, cond)
 	if err != nil {
 		return pagination.Page[domain_task.Task]{}, err
 	}

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 	core_http_utils "github.com/Vidzher/todo-service/internal/core/http/utils"
@@ -13,6 +14,7 @@ import (
 func (h *TaskHandler) DeleteTask(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	logger := core_logger.FromContext(ctx)
+	userID := domain_user.FromContext(ctx).ID
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
 	taskID, err := core_http_utils.GetIntPathValue(r, "id")
@@ -25,7 +27,7 @@ func (h *TaskHandler) DeleteTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.tService.Delete(ctx, taskID); err != nil {
+	if err := h.tService.Delete(ctx, userID, taskID); err != nil {
 		var code int
 		if errors.Is(err, core_errors.ErrNotFound) {
 			code = http.StatusNotFound

@@ -106,14 +106,14 @@ func NewTask(
 }
 
 func (t *Task) Clone() Task {
-	clone := t
+	clone := *t
 
 	if t.CompletedAt != nil {
 		completedAt := *t.CompletedAt
 		clone.CompletedAt = &completedAt
 	}
 
-	return *clone
+	return clone
 }
 
 func (t *Task) Validate() error {

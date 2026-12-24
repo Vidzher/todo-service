@@ -15,6 +15,7 @@ import (
 func TestAddTask(t *testing.T) {
 	createdAt := time.Now()
 	deadline := createdAt.Add(1 * time.Hour)
+	userID := 1
 
 	repo := NewMockTaskRepository(t)
 	service := NewTaskService(repo, nil)
@@ -68,11 +69,11 @@ func TestAddTask(t *testing.T) {
 
 			if c.err == nil {
 				repo.EXPECT().
-					Add(mock.Anything, c.input).
+					Add(mock.Anything, userID, c.input).
 					Return(c.expected, nil)
 			}
 
-			res, err := service.Add(context.Background(), c.input)
+			res, err := service.Add(context.Background(), userID, c.input)
 			require.ErrorIs(t, err, c.err)
 
 			require.Equal(t, c.expected, res)
@@ -81,6 +82,8 @@ func TestAddTask(t *testing.T) {
 }
 
 func TestDoneTask(t *testing.T) {
+	userID := 1
+
 	repo := NewMockTaskRepository(t)
 	service := NewTaskService(repo, nil)
 
@@ -105,16 +108,18 @@ func TestDoneTask(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			repo.EXPECT().
-				Done(mock.Anything, c.input).
+				Done(mock.Anything, userID, c.input).
 				Return(c.err)
 
-			err := service.Done(context.Background(), c.input)
+			err := service.Done(context.Background(), userID, c.input)
 			require.ErrorIs(t, err, c.err)
 		})
 	}
 }
 
 func TestDeleteTask(t *testing.T) {
+	userID := 1
+
 	repo := NewMockTaskRepository(t)
 	service := NewTaskService(repo, nil)
 
@@ -138,10 +143,10 @@ func TestDeleteTask(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			repo.EXPECT().
-				Delete(mock.Anything, c.input).
+				Delete(mock.Anything, userID, c.input).
 				Return(c.err)
 
-			err := service.Delete(context.Background(), c.input)
+			err := service.Delete(context.Background(), userID, c.input)
 			require.ErrorIs(t, err, c.err)
 		})
 	}

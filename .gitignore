@@ -55,3 +55,5 @@ go.work.sum
 out
 tasks.json
 users.json
+phout.log
+pprof

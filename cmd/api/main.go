@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
 	"github.com/Vidzher/todo-service/config"
 	"github.com/Vidzher/todo-service/internal/cache"
@@ -25,6 +24,7 @@ import (
 	user_handler_http "github.com/Vidzher/todo-service/internal/features/user/handler/http"
 	user_repository_json "github.com/Vidzher/todo-service/internal/features/user/repository/json"
 	user_service "github.com/Vidzher/todo-service/internal/features/user/service"
+	"github.com/Vidzher/todo-service/internal/profiling"
 	"github.com/go-playground/validator/v10"
 	"go.uber.org/zap"
 )
@@ -46,7 +46,11 @@ func main() {
 
 	tasksImporter := task_importer.NewTaskImporter(cfg.Importer.Limit, cfg.HTTP.OpTimeout)
 
-	JSONStorage := task_repository_json.NewTaskRepository(cfg.HTTP.TasksPath, cfg.HTTP.OpTimeout)
+	JSONStorage := task_repository_json.NewTaskRepository(
+		cfg.HTTP.TasksPath,
+		cfg.HTTP.OpTimeout,
+		cfg.HTTP.CacheTTL,
+	)
 	taskService := task_service.NewTaskService(JSONStorage, tasksImporter)
 	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService, validate)
 
@@ -62,7 +66,7 @@ func main() {
 	_ = notificationService
 
 	userCache := cache.NewCache[int, domain_user.User](
-		time.Duration(time.Duration(5).Minutes()),
+		cfg.HTTP.CacheTTL,
 		nil,
 	)
 
@@ -82,6 +86,14 @@ func main() {
 	apiVersionRouter.RegisterRoutes(authHandler.Routes()...)
 
 	httpServer.RegisterRouters(apiVersionRouter)
+
+	profilerServer := profiling.NewProfilingServer(cfg)
+
+	go func() {
+		if err := profilerServer.Run(ctx); err != nil {
+			logger.Error("failed to start profiling server: %s", zap.Error(err))
+		}
+	}()
 
 	if err := httpServer.Run(ctx); err != nil {
 		logger.Error("failed to start HTTP server: %s", zap.Error(err))
