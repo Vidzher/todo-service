@@ -22,7 +22,7 @@ type http struct {
 	UsersPath       string        `envconfig:"HTTP_JSON_USERS_PATH" required:"true"`
 	CacheTTL        time.Duration `envconfig:"HTTP_CACHE_TTL" default:"180s"`
 
-	ProfilerAddr string `envconfig:"HTTP_ADDRESS" default:"127.0.0.1:6060"`
+	ProfilerAddr string `envconfig:"HTTP_PROFILING_ADDRESS" default:":6060"`
 }
 
 type notifier struct {

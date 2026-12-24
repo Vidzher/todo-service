@@ -1,6 +1,10 @@
 package domain_user
 
-import "github.com/Vidzher/todo-service/internal/core/domain"
+import (
+	"context"
+
+	"github.com/Vidzher/todo-service/internal/core/domain"
+)
 
 type User struct {
 	ID    int
@@ -18,4 +22,13 @@ func NewUser(id int, name, email string) User {
 
 func NewUserUninitialized(name, email string) User {
 	return NewUser(domain.UninitializedID, name, email)
+}
+
+func FromContext(ctx context.Context) *User {
+	user, ok := ctx.Value("user").(*User)
+	if !ok {
+		panic("no user in context")
+	}
+
+	return user
 }

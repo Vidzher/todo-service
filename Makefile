@@ -2,7 +2,7 @@ include .env
 export
 
 export PROJECT_ROOT=${shell pwd}
-PPROFDIR=$(PROJECT_ROOT)/pprof
+PPROFDIR=$(PROJECT_ROOT)/out/pprof
 
 run-api:
 	@export LOG_DIRECTORY=${PROJECT_ROOT}/out/logs/api && \

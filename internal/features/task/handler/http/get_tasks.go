@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 	core_http_utils "github.com/Vidzher/todo-service/internal/core/http/utils"
@@ -16,6 +17,7 @@ type GetTasksResponse []domain_task.Task
 func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	logger := core_logger.FromContext(ctx)
+	userID := domain_user.FromContext(ctx).ID
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
 	col := core_http_utils.GetStringQueryParam(r, "col")
@@ -40,7 +42,7 @@ func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tasks, err := h.tService.ListPage(ctx, col, sortdir, cond, limit, offset)
+	tasks, err := h.tService.ListPage(ctx, userID, col, sortdir, cond, limit, offset)
 	if err != nil {
 		if !errors.Is(err, core_errors.ErrInvalidArgs) {
 			responseHandler.ErrorResponse(

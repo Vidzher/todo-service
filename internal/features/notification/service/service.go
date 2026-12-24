@@ -22,7 +22,12 @@ type NotificationService struct {
 }
 
 type TaskRepository interface {
-	DueTime(ctx context.Context, from time.Time, to time.Time) ([]domain_task.Task, error)
+	DueTime(
+		ctx context.Context,
+		userID int,
+		from time.Time,
+		to time.Time,
+	) ([]domain_task.Task, error)
 }
 
 type Mailer interface {
@@ -43,6 +48,7 @@ func NewNotificationService(
 	}
 }
 
+// TODO: fix userID
 func (s *NotificationService) Run(ctx context.Context, duration time.Duration) {
 	taskCh := make(chan domain_task.Task)
 	sentCh := make(chan domain_task.Task)
@@ -63,7 +69,7 @@ func (s *NotificationService) Run(ctx context.Context, duration time.Duration) {
 			return
 
 		case now := <-ticker.C:
-			tasks, err := s.tRepo.DueTime(ctx, now, now.Add(time.Hour))
+			tasks, err := s.tRepo.DueTime(ctx, 0, now, now.Add(time.Hour))
 			if err != nil {
 				s.Logger.Error("failed to fetch tasks", zap.Error(err))
 				continue

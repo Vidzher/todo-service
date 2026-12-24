@@ -10,11 +10,11 @@ import (
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
-func (r *TaskRepository) Done(ctx context.Context, taskID int) error {
+func (r *TaskRepository) Done(ctx context.Context, userID int, taskID int) error {
 	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
 	defer cancel()
 
-	tasks, err := r.List(ctx)
+	tasks, err := r.List(ctx, userID)
 	if err != nil {
 		return err
 	}
@@ -51,6 +51,8 @@ func (r *TaskRepository) Done(ctx context.Context, taskID int) error {
 	if err := utils.WriteToJSON(taskModels, r.filePath); err != nil {
 		return fmt.Errorf("failed to write to JSON: %w", err)
 	}
+
+	r.cache.Delete(userID)
 
 	return nil
 }

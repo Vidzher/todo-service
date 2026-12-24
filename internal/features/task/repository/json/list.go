@@ -19,7 +19,11 @@ BLANK LIST: 3568KB			1024KB
 SORT LIST: 5124KB			1024KB
 FILTER LIST: 7686KB			512KB
 */
-func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptions) ([]domain_task.Task, error) {
+func (r *TaskRepository) List(
+	ctx context.Context,
+	userID int,
+	opts ...domain_task.ListOptions,
+) ([]domain_task.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
 	defer cancel()
 
@@ -30,7 +34,7 @@ func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptio
 
 	var tasks []domain_task.Task
 
-	cached, ok := r.cache.Get(1)
+	cached, ok := r.cache.Get(userID)
 	if ok {
 		tasks = cloneTasks(cached)
 	} else {
@@ -51,7 +55,7 @@ func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptio
 				tasks[i] = task_repository.ToDomain(t)
 			}
 
-			r.cache.Set(1, tasks)
+			r.cache.Set(userID, tasks)
 			tasks = cloneTasks(tasks)
 		}
 	}

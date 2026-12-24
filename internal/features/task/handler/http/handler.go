@@ -17,16 +17,17 @@ type TaskHandler struct {
 }
 
 type TaskService interface {
-	Add(ctx context.Context, task domain_task.Task) (domain_task.Task, error)
+	Add(ctx context.Context, userID int, task domain_task.Task) (domain_task.Task, error)
 	// TODO: change way to pass args
 	ListPage(
 		ctx context.Context,
+		userID int,
 		col, sortdir, condition string,
 		limit, offset int,
 	) (pagination.Page[domain_task.Task], error)
-	Delete(ctx context.Context, taskID int) error
-	Done(ctx context.Context, taskID int) error
-	ImportTasks(ctx context.Context, urls []string) ([]domain_task.Task, error)
+	Delete(ctx context.Context, userID int, taskID int) error
+	Done(ctx context.Context, userID int, taskID int) error
+	ImportTasks(ctx context.Context, userID int, urls []string) ([]domain_task.Task, error)
 }
 
 func NewTaskHandler(tService TaskService, validate *validator.Validate) *TaskHandler {

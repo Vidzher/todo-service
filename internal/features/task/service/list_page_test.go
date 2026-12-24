@@ -29,6 +29,8 @@ func TestListPage(t *testing.T) {
 	defaultLimit := 5
 	maxLimit := 10
 
+	userID := 1
+
 	tasksList := []domain_task.Task{
 		{
 			ID:          1,
@@ -179,12 +181,14 @@ func TestListPage(t *testing.T) {
 			repo.EXPECT().
 				List(
 					mock.Anything,
+					userID,
 					mock.AnythingOfType("[]domain_task.ListOptions"),
 				).
 				Return(tasksList, nil)
 
 			res, err := service.ListPage(
 				context.Background(),
+				userID,
 				c.filterParams.col,
 				c.filterParams.sortdir,
 				c.filterParams.cond,
@@ -323,6 +327,7 @@ func BenchmarkListPage(b *testing.B) {
 
 		_, _ = service.ListPage(
 			context.Background(),
+			0,
 			"",
 			"",
 			"",

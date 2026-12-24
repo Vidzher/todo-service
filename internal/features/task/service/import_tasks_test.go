@@ -17,6 +17,7 @@ func TestImportTasks(t *testing.T) {
 	timeout := 2 * time.Second
 	createdAt := time.Now()
 	deadline := createdAt.Add(1 * time.Hour)
+	userID := 1
 
 	tasks := []domain_task.Task{
 		{
@@ -69,12 +70,13 @@ func TestImportTasks(t *testing.T) {
 				repo.EXPECT().
 					Import(
 						mock.Anything,
+						userID,
 						mock.AnythingOfType("[]domain_task.Task"),
 					).
 					Return(c.expected, nil)
 			}
 
-			tasks, err := service.ImportTasks(ctx, c.input)
+			tasks, err := service.ImportTasks(ctx, userID, c.input)
 			require.ErrorIs(t, err, c.err)
 
 			require.Equal(t, c.expected, tasks)
