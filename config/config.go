@@ -21,6 +21,8 @@ type http struct {
 	TasksPath       string        `envconfig:"HTTP_JSON_TASKS_PATH" required:"true"`
 	UsersPath       string        `envconfig:"HTTP_JSON_USERS_PATH" required:"true"`
 	CacheTTL        time.Duration `envconfig:"HTTP_CACHE_TTL" default:"180s"`
+
+	ProfilerAddr string `envconfig:"HTTP_ADDRESS" default:"127.0.0.1:6060"`
 }
 
 type notifier struct {

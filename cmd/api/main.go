@@ -3,12 +3,9 @@ package main
 import (
 	"context"
 	"fmt"
-	"net/http"
-	"net/http/pprof"
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
 	"github.com/Vidzher/todo-service/config"
 	"github.com/Vidzher/todo-service/internal/cache"
@@ -27,6 +24,7 @@ import (
 	user_handler_http "github.com/Vidzher/todo-service/internal/features/user/handler/http"
 	user_repository_json "github.com/Vidzher/todo-service/internal/features/user/repository/json"
 	user_service "github.com/Vidzher/todo-service/internal/features/user/service"
+	"github.com/Vidzher/todo-service/internal/profiling"
 	"github.com/go-playground/validator/v10"
 	"go.uber.org/zap"
 )
@@ -48,7 +46,11 @@ func main() {
 
 	tasksImporter := task_importer.NewTaskImporter(cfg.Importer.Limit, cfg.HTTP.OpTimeout)
 
-	JSONStorage := task_repository_json.NewTaskRepository(cfg.HTTP.TasksPath, cfg.HTTP.OpTimeout)
+	JSONStorage := task_repository_json.NewTaskRepository(
+		cfg.HTTP.TasksPath,
+		cfg.HTTP.OpTimeout,
+		cfg.HTTP.CacheTTL,
+	)
 	taskService := task_service.NewTaskService(JSONStorage, tasksImporter)
 	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService, validate)
 
@@ -64,7 +66,7 @@ func main() {
 	_ = notificationService
 
 	userCache := cache.NewCache[int, domain_user.User](
-		5*time.Minute,
+		cfg.HTTP.CacheTTL,
 		nil,
 	)
 
@@ -85,23 +87,11 @@ func main() {
 
 	httpServer.RegisterRouters(apiVersionRouter)
 
-	pprofMux := http.NewServeMux()
-
-	pprofMux.HandleFunc("/debug/pprof/", pprof.Index)
-	pprofMux.HandleFunc("/debug/pprof/cmdline", pprof.Cmdline)
-	pprofMux.HandleFunc("/debug/pprof/profile", pprof.Profile)
-	pprofMux.HandleFunc("/debug/pprof/symbol", pprof.Symbol)
-	pprofMux.HandleFunc("/debug/pprof/trace", pprof.Trace)
-
-	pprofMux.Handle("/debug/pprof/heap", pprof.Handler("heap"))
-	pprofMux.Handle("/debug/pprof/goroutine", pprof.Handler("goroutine"))
-	pprofMux.Handle("/debug/pprof/allocs", pprof.Handler("allocs"))
-	pprofMux.Handle("/debug/pprof/block", pprof.Handler("block"))
-	pprofMux.Handle("/debug/pprof/mutex", pprof.Handler("mutex"))
+	profilerServer := profiling.NewProfilingServer(cfg)
 
 	go func() {
-		if err := http.ListenAndServe("127.0.0.1:6060", pprofMux); err != nil {
-			logger.Error("pprof server stopped", zap.Error(err))
+		if err := profilerServer.Run(ctx); err != nil {
+			logger.Error("failed to start profiling server: %s", zap.Error(err))
 		}
 	}()
 
