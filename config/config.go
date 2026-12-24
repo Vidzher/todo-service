@@ -20,6 +20,7 @@ type http struct {
 	OpTimeout       time.Duration `envconfig:"HTTP_OP_TIMEOUT" required:"true"`
 	TasksPath       string        `envconfig:"HTTP_JSON_TASKS_PATH" required:"true"`
 	UsersPath       string        `envconfig:"HTTP_JSON_USERS_PATH" required:"true"`
+	CacheTTL        time.Duration `envconfig:"HTTP_CACHE_TTL" default:"180s"`
 }
 
 type notifier struct {

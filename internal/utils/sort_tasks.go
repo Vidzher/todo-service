@@ -9,31 +9,32 @@ import (
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 )
 
+var comparators = map[string]func(a, b domain_task.Task) int{
+	"completed": func(a, b domain_task.Task) int {
+		if a.IsCompleted == b.IsCompleted {
+			return 0
+		}
+		if !a.IsCompleted && b.IsCompleted {
+			return -1
+		}
+
+		return 1
+	},
+
+	"priority": func(a, b domain_task.Task) int {
+		return cmp.Compare(a.Priority.Value(), b.Priority.Value())
+	},
+
+	"deadline": func(a, b domain_task.Task) int {
+		return a.Deadline.Compare(b.Deadline)
+	},
+}
+
 func SortTasks(
 	tasks []domain_task.Task,
 	col string,
 	order string,
 ) ([]domain_task.Task, error) {
-	comparators := map[string]func(a, b domain_task.Task) int{
-		"completed": func(a, b domain_task.Task) int {
-			if a.IsCompleted == b.IsCompleted {
-				return 0
-			}
-			if !a.IsCompleted && b.IsCompleted {
-				return -1
-			}
-
-			return 1
-		},
-
-		"priority": func(a, b domain_task.Task) int {
-			return cmp.Compare(a.Priority.Value(), b.Priority.Value())
-		},
-
-		"deadline": func(a, b domain_task.Task) int {
-			return a.Deadline.Compare(b.Deadline)
-		},
-	}
 
 	compFn, ok := comparators[strings.ToLower(col)]
 	if !ok {

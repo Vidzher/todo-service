@@ -39,7 +39,7 @@ env-port-close:
 	docker compose down port-forwarder	
 
 cpuprof:
-	(PPROF_TMPDIR=${PPROFDIR} go tool pprof -http :8082 -seconds 70 http://127.0.0.1:6060/debug/pprof/profile)
+	(PPROF_TMPDIR=${PPROFDIR} go tool pprof -http :8082 -seconds 50 http://127.0.0.1:6060/debug/pprof/profile)
 
 memprof:
-	(PPROF_TMPDIR=${PPROFDIR} go tool pprof -http :8082 -seconds 70 http://127.0.0.1:6060/debug/pprof/heap)
+	(PPROF_TMPDIR=${PPROFDIR} go tool pprof -http :8082 -seconds 50 http://127.0.0.1:6060/debug/pprof/heap)

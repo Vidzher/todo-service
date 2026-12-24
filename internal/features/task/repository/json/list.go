@@ -13,6 +13,12 @@ import (
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
+/*
+CUM BEFORE                  CUM AFTER
+BLANK LIST: 3568KB			1024KB
+SORT LIST: 5124KB			1024KB
+FILTER LIST: 7686KB			512KB
+*/
 func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptions) ([]domain_task.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
 	defer cancel()
@@ -22,17 +28,31 @@ func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptio
 		opt(cfg)
 	}
 
-	var tasksModels []task_repository.TaskModel
+	var tasks []domain_task.Task
 
-	data, err := os.ReadFile(r.filePath)
-	if err != nil {
-		if !errors.Is(err, os.ErrNotExist) {
-			return nil, fmt.Errorf("cannot read file: %s", r.filePath)
-		}
+	cached, ok := r.cache.Get(1)
+	if ok {
+		tasks = cloneTasks(cached)
+	} else {
+		data, err := os.ReadFile(r.filePath)
+		if err != nil {
+			if !errors.Is(err, os.ErrNotExist) {
+				return nil, fmt.Errorf("cannot read file: %s", r.filePath)
+			}
 
-	} else if len(data) > 0 {
-		if err := json.Unmarshal(data, &tasksModels); err != nil {
-			return nil, fmt.Errorf("unmarshall %s: %w", r.filePath, err)
+		} else if len(data) > 0 {
+			var tasksModels []task_repository.TaskModel
+			if err := json.Unmarshal(data, &tasksModels); err != nil {
+				return nil, fmt.Errorf("unmarshall %s: %w", r.filePath, err)
+			}
+
+			tasks = make([]domain_task.Task, len(tasksModels))
+			for i, t := range tasksModels {
+				tasks[i] = task_repository.ToDomain(t)
+			}
+
+			r.cache.Set(1, tasks)
+			tasks = cloneTasks(tasks)
 		}
 	}
 
@@ -42,12 +62,8 @@ func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptio
 		}
 	}
 
-	tasks := make([]domain_task.Task, len(tasksModels))
-	for i, t := range tasksModels {
-		tasks[i] = task_repository.ToDomain(t)
-	}
-
 	if cfg.Col != "" && cfg.Cond != "" {
+		var err error
 		tasks, err = utils.FilterTasks(tasks, cfg.Col, cfg.Cond)
 		if err != nil {
 			return nil, fmt.Errorf("%w: %s", core_errors.ErrInvalidArgs, err)
@@ -55,6 +71,7 @@ func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptio
 	}
 
 	if cfg.Col != "" && cfg.Sortdir != "" {
+		var err error
 		tasks, err = utils.SortTasks(tasks, cfg.Col, cfg.Sortdir)
 		if err != nil {
 			return nil, fmt.Errorf("%w: %s", core_errors.ErrInvalidArgs, err)
@@ -62,4 +79,13 @@ func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptio
 	}
 
 	return tasks, nil
+}
+
+func cloneTasks(tasks []domain_task.Task) []domain_task.Task {
+	copy := make([]domain_task.Task, len(tasks))
+	for i := range tasks {
+		copy[i] = tasks[i].Clone()
+	}
+
+	return copy
 }

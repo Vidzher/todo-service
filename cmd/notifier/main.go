@@ -27,7 +27,7 @@ func main() {
 	}
 	defer logger.Close()
 
-	taskRepository := task_repository_json.NewTaskRepository(cfg.HTTP.TasksPath, cfg.HTTP.OpTimeout)
+	taskRepository := task_repository_json.NewTaskRepository(cfg.HTTP.TasksPath, cfg.HTTP.OpTimeout, cfg.HTTP.CacheTTL)
 	mailer := notification_mailer.NewMailer(cfg.Notifier.WorkersCount)
 	service := notification_service.NewNotificationService(taskRepository, mailer, logger)
 
