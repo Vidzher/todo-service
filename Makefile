@@ -1,4 +1,4 @@
-include .env
+-include .env
 export
 
 export PROJECT_ROOT=${shell pwd}
@@ -15,13 +15,21 @@ run-notifier:
 	go run cmd/notifier/main.go
 
 build:
-	go build -o cli ./cmd/cli
+	@export LOG_DIRECTORY=${PROJECT_ROOT}/out/logs/api && \
+	go mod tidy && \
+	go build -o api cmd/api/main.go
 
 test:
 	go test -v -cover -coverprofile=cover.out ./...
 
+test-ci:
+	go test -v -cover ./...
+
 test-report:
 	go tool cover -html=cover.out
+
+lint: 
+	golangci-lint run
 
 errcheck:
 	errcheck --verbose ./...

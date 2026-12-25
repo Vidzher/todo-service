@@ -17,8 +17,12 @@ type Logger struct {
 	file *os.File
 }
 
+type contextKey string
+
+const LoggerKey contextKey = "log"
+
 func FromContext(ctx context.Context) *Logger {
-	log, ok := ctx.Value("log").(*Logger)
+	log, ok := ctx.Value(LoggerKey).(*Logger)
 	if !ok {
 		panic("no logger in context")
 	}
