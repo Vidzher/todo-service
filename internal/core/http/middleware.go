@@ -59,7 +59,7 @@ func Logger(logger *core_logger.Logger) Middleware {
 				zap.String("url", r.URL.String()),
 			)
 
-			ctx := context.WithValue(r.Context(), "log", log)
+			ctx := context.WithValue(r.Context(), core_logger.LoggerKey, log)
 
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
@@ -115,7 +115,7 @@ func Auth(cache Cache[int, domain_user.User], loader UserLoader) Middleware {
 					return
 				}
 
-				logger.Logger.Error("cookie err", zap.Error(err))
+				logger.Error("cookie err", zap.Error(err))
 				responseHandler.ErrorResponse(
 					http.StatusUnauthorized,
 					"auth error",
@@ -127,7 +127,7 @@ func Auth(cache Cache[int, domain_user.User], loader UserLoader) Middleware {
 
 			userID, err := strconv.Atoi(cookie.Value)
 			if err != nil {
-				logger.Logger.Error("cannot parse cookie", zap.Error(err), zap.String("cookie value", cookie.Value))
+				logger.Error("cannot parse cookie", zap.Error(err), zap.String("cookie value", cookie.Value))
 				responseHandler.ErrorResponse(
 					http.StatusBadRequest,
 					"auth error",
@@ -151,7 +151,7 @@ func Auth(cache Cache[int, domain_user.User], loader UserLoader) Middleware {
 				return
 			}
 
-			ctx = context.WithValue(r.Context(), "user", user)
+			ctx = context.WithValue(r.Context(), domain_user.UserKey, user)
 
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})

@@ -78,7 +78,7 @@ func (i *TaskImporter) Import(ctx context.Context, urls []string) ([]domain_task
 	return toDomain(importedTasks)
 }
 
-func (s *TaskImporter) fetchUrl(ctx context.Context, client *http.Client, url string) ([]byte, error) {
+func (i *TaskImporter) fetchUrl(ctx context.Context, client *http.Client, url string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, fmt.Errorf("cannot create request to %s: %w", url, err)
@@ -93,7 +93,9 @@ func (s *TaskImporter) fetchUrl(ctx context.Context, client *http.Client, url st
 			core_errors.ErrInvalidArgs,
 		)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf(

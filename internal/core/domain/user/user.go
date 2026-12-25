@@ -12,6 +12,10 @@ type User struct {
 	Email string
 }
 
+type contextKey string
+
+const UserKey contextKey = "user"
+
 func NewUser(id int, name, email string) User {
 	return User{
 		ID:    id,

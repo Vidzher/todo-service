@@ -10,18 +10,18 @@ import (
 
 type HTTPResponseHandler struct {
 	w http.ResponseWriter
-	l *core_logger.Logger
+	*core_logger.Logger
 }
 
 func NewHTTPResponseHandler(w http.ResponseWriter, logger *core_logger.Logger) *HTTPResponseHandler {
-	return &HTTPResponseHandler{w: w, l: logger}
+	return &HTTPResponseHandler{w: w, Logger: logger}
 }
 
 func (h *HTTPResponseHandler) JSONResponse(rBody any, statusCode int) {
 	h.w.WriteHeader(statusCode)
 
 	if err := json.NewEncoder(h.w).Encode(rBody); err != nil {
-		h.l.Logger.Error("encoding JSON", zap.Error(err))
+		h.Logger.Error("encoding JSON", zap.Error(err))
 		return
 	}
 }
@@ -32,6 +32,6 @@ func (h *HTTPResponseHandler) ErrorResponse(statusCode int, msg string, err erro
 		"error":   err.Error(),
 	}
 
-	h.l.Logger.Error("msg", zap.Error(err))
+	h.Logger.Error("msg", zap.Error(err))
 	h.JSONResponse(response, statusCode)
 }

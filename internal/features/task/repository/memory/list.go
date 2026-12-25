@@ -18,7 +18,7 @@ func (r *TaskRepository) List(ctx context.Context, opts ...domain_task.ListOptio
 		opt(cfg)
 	}
 
-	var tmp []domain_task.Task = r.storage
+	var tmp = r.storage
 
 	if ctx.Err() != nil {
 		return nil, ctx.Err()

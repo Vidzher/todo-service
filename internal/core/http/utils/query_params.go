@@ -11,7 +11,7 @@ func GetIntQueryParam(r *http.Request, key string) (int, error) {
 	raw := query.Get(key)
 	param, err := strconv.Atoi(raw)
 	if err != nil {
-		return 0, fmt.Errorf("failed to parse %s parameter: %w\n", key, err)
+		return 0, fmt.Errorf("failed to parse %s parameter: %w", key, err)
 	}
 
 	return param, nil

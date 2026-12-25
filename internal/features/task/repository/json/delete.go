@@ -31,7 +31,7 @@ func (r *TaskRepository) Delete(ctx context.Context, userID int, taskID int) err
 		}
 
 		if task.ID == taskID {
-			tasks = slices.Delete(tasks, i, i+1)
+			_ = slices.Delete(tasks, i, i+1)
 			taskModels = slices.Delete(taskModels, i, i+1)
 			found = true
 
