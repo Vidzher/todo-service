@@ -7,6 +7,7 @@ import (
 	"time"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 	notification_mailer "github.com/Vidzher/todo-service/internal/features/notification/mailer"
 	mock "github.com/stretchr/testify/mock"
@@ -24,6 +25,7 @@ func TestNotificationRace(t *testing.T) {
 	duration := 1 * time.Second
 	workers := 5
 	expectedCount := 1
+	userID := domain_user.UserID(0)
 
 	createdAt := time.Date(2026, 12, 14, 0, 0, 0, 0, time.UTC)
 
@@ -48,7 +50,7 @@ func TestNotificationRace(t *testing.T) {
 	tRepo.EXPECT().
 		DueTime(
 			mock.Anything,
-			0,
+			userID,
 			mock.AnythingOfType("time.Time"),
 			mock.AnythingOfType("time.Time"),
 		).

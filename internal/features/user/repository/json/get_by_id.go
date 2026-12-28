@@ -13,7 +13,7 @@ import (
 
 func (r *UserRepository) GetByID(
 	ctx context.Context,
-	id int,
+	id domain_user.UserID,
 ) (domain_user.User, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
 	defer cancel()

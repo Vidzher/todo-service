@@ -5,11 +5,12 @@ import (
 	"errors"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	task_repository "github.com/Vidzher/todo-service/internal/features/task/repository"
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
-func (r *TaskRepository) Add(ctx context.Context, userID int, task domain_task.Task) (domain_task.Task, error) {
+func (r *TaskRepository) Add(ctx context.Context, userID domain_user.UserID, task domain_task.Task) (domain_task.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
 	defer cancel()
 

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	"github.com/Vidzher/todo-service/internal/pagination"
 	mock "github.com/stretchr/testify/mock"
@@ -29,7 +30,7 @@ func TestListPage(t *testing.T) {
 	defaultLimit := 5
 	maxLimit := 10
 
-	userID := 1
+	userID := domain_user.UserID(1)
 
 	tasksList := []domain_task.Task{
 		{

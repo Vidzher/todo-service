@@ -65,7 +65,7 @@ func main() {
 	notificationService := notification_service.NewNotificationService(JSONStorage, mailer, logger)
 	_ = notificationService
 
-	userCache := cache.NewCache[int, domain_user.User](
+	userCache := cache.NewCache[domain_user.UserID, domain_user.User](
 		cfg.HTTP.CacheTTL,
 		nil,
 	)

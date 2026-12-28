@@ -4,12 +4,13 @@ import (
 	"context"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	"github.com/Vidzher/todo-service/internal/pagination"
 )
 
 func (s *TaskService) ListPage(
 	ctx context.Context,
-	userID int,
+	userID domain_user.UserID,
 	col, sortdir, cond string,
 	limit, offset int,
 ) (pagination.Page[domain_task.Task], error) {

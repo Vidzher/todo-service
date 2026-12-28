@@ -56,7 +56,7 @@ func TestCacheTTLExpiration(t *testing.T) {
 			clock := &fakeClock{
 				now: time.Date(2026, 12, 14, 0, 0, 0, 0, time.UTC),
 			}
-			cache := NewCache[int, domain_user.User](ttl, clock)
+			cache := NewCache[domain_user.UserID, domain_user.User](ttl, clock)
 
 			cache.Set(user.ID, user)
 

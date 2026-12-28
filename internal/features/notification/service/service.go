@@ -6,6 +6,7 @@ import (
 	"time"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 	"go.uber.org/zap"
 )
@@ -24,7 +25,7 @@ type NotificationService struct {
 type TaskRepository interface {
 	DueTime(
 		ctx context.Context,
-		userID int,
+		userID domain_user.UserID,
 		from time.Time,
 		to time.Time,
 	) ([]domain_task.Task, error)
