@@ -6,10 +6,11 @@ import (
 	"time"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 )
 
-func (r *TaskRepository) DueTime(ctx context.Context, userID int, from time.Time, to time.Time) ([]domain_task.Task, error) {
+func (r *TaskRepository) DueTime(ctx context.Context, userID domain_user.UserID, from time.Time, to time.Time) ([]domain_task.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
 	defer cancel()
 

@@ -5,12 +5,13 @@ import (
 	"fmt"
 	"time"
 
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	task_repository "github.com/Vidzher/todo-service/internal/features/task/repository"
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
-func (r *TaskRepository) Done(ctx context.Context, userID int, taskID int) error {
+func (r *TaskRepository) Done(ctx context.Context, userID domain_user.UserID, taskID int) error {
 	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
 	defer cancel()
 

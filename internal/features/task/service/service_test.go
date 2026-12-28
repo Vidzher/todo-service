@@ -7,6 +7,7 @@ import (
 
 	"github.com/Vidzher/todo-service/internal/core/domain"
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -15,7 +16,7 @@ import (
 func TestAddTask(t *testing.T) {
 	createdAt := time.Now()
 	deadline := createdAt.Add(1 * time.Hour)
-	userID := 1
+	userID := domain_user.UserID(1)
 
 	repo := NewMockTaskRepository(t)
 	service := NewTaskService(repo, nil)
@@ -82,7 +83,7 @@ func TestAddTask(t *testing.T) {
 }
 
 func TestDoneTask(t *testing.T) {
-	userID := 1
+	userID := domain_user.UserID(1)
 
 	repo := NewMockTaskRepository(t)
 	service := NewTaskService(repo, nil)
@@ -118,7 +119,7 @@ func TestDoneTask(t *testing.T) {
 }
 
 func TestDeleteTask(t *testing.T) {
-	userID := 1
+	userID := domain_user.UserID(1)
 
 	repo := NewMockTaskRepository(t)
 	service := NewTaskService(repo, nil)

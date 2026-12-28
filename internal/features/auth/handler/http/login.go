@@ -3,7 +3,6 @@ package auth_handler_http
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"time"
 
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
@@ -50,7 +49,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 	cookie := &http.Cookie{
 		Name:     "user-id",
-		Value:    strconv.Itoa(user.ID),
+		Value:    user.ID.ToString(),
 		Path:     "/",
 		MaxAge:   3600,
 		Expires:  time.Now().Add(time.Hour),
