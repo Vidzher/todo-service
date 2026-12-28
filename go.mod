@@ -5,6 +5,7 @@ go 1.26.3
 require (
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/kelseyhightower/envconfig v1.4.0
+	github.com/rs/cors v1.11.1
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/zap v1.28.0

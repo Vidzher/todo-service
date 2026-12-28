@@ -11,6 +11,7 @@ import (
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 	"github.com/google/uuid"
+	"github.com/rs/cors"
 	"go.uber.org/zap"
 )
 
@@ -154,6 +155,32 @@ func Auth(cache Cache[int, domain_user.User], loader UserLoader) Middleware {
 			ctx = context.WithValue(r.Context(), domain_user.UserKey, user)
 
 			next.ServeHTTP(w, r.WithContext(ctx))
+		})
+	}
+}
+
+func CORS() Middleware {
+	opts := cors.Options{
+		AllowedOrigins: []string{"http://localhost:5050"},
+		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders: []string{
+			"Authorization",
+			"Content-Type",
+			RequestIDKey,
+		},
+		ExposedHeaders:   []string{RequestIDKey},
+		AllowCredentials: true,
+		MaxAge:           5,
+		Debug:            true,
+	}
+
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			logger := core_logger.FromContext(ctx)
+			opts.Logger = logger
+
+			cors.New(opts).Handler(next).ServeHTTP(w, r)
 		})
 	}
 }
