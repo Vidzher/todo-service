@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_http_server "github.com/Vidzher/todo-service/internal/core/http/server"
 	"github.com/Vidzher/todo-service/internal/pagination"
 	"github.com/go-playground/validator/v10"
@@ -17,17 +18,17 @@ type TaskHandler struct {
 }
 
 type TaskService interface {
-	Add(ctx context.Context, userID int, task domain_task.Task) (domain_task.Task, error)
+	Add(ctx context.Context, userID domain_user.UserID, task domain_task.Task) (domain_task.Task, error)
 	// TODO: change way to pass args
 	ListPage(
 		ctx context.Context,
-		userID int,
+		userID domain_user.UserID,
 		col, sortdir, condition string,
 		limit, offset int,
 	) (pagination.Page[domain_task.Task], error)
-	Delete(ctx context.Context, userID int, taskID int) error
-	Done(ctx context.Context, userID int, taskID int) error
-	ImportTasks(ctx context.Context, userID int, urls []string) ([]domain_task.Task, error)
+	Delete(ctx context.Context, userID domain_user.UserID, taskID int) error
+	Done(ctx context.Context, userID domain_user.UserID, taskID int) error
+	ImportTasks(ctx context.Context, userID domain_user.UserID, urls []string) ([]domain_task.Task, error)
 }
 
 func NewTaskHandler(tService TaskService, validate *validator.Validate) *TaskHandler {

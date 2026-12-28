@@ -6,6 +6,7 @@ import (
 	"time"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	task_importer "github.com/Vidzher/todo-service/internal/features/task/importer"
 	mock "github.com/stretchr/testify/mock"
@@ -17,7 +18,7 @@ func TestImportTasks(t *testing.T) {
 	timeout := 2 * time.Second
 	createdAt := time.Now()
 	deadline := createdAt.Add(1 * time.Hour)
-	userID := 1
+	userID := domain_user.UserID(1)
 
 	tasks := []domain_task.Task{
 		{

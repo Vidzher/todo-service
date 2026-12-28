@@ -25,13 +25,13 @@ type Middleware func(http.Handler) http.Handler
 type Cache[K comparable, V any] interface {
 	GetOrLoad(
 		ctx context.Context,
-		k int,
+		k domain_user.UserID,
 		load func(ctx context.Context) (domain_user.User, error),
 	) (domain_user.User, error)
 }
 
 type UserLoader interface {
-	GetByID(ctx context.Context, id int) (domain_user.User, error)
+	GetByID(ctx context.Context, id domain_user.UserID) (domain_user.User, error)
 }
 
 func RequestID() Middleware {
@@ -96,7 +96,7 @@ func Panic() Middleware {
 	panic("not implemented")
 }
 
-func Auth(cache Cache[int, domain_user.User], loader UserLoader) Middleware {
+func Auth(cache Cache[domain_user.UserID, domain_user.User], loader UserLoader) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			ctx := r.Context()
@@ -126,7 +126,7 @@ func Auth(cache Cache[int, domain_user.User], loader UserLoader) Middleware {
 				return
 			}
 
-			userID, err := strconv.Atoi(cookie.Value)
+			rawUserID, err := strconv.Atoi(cookie.Value)
 			if err != nil {
 				logger.Error("cannot parse cookie", zap.Error(err), zap.String("cookie value", cookie.Value))
 				responseHandler.ErrorResponse(
@@ -137,6 +137,7 @@ func Auth(cache Cache[int, domain_user.User], loader UserLoader) Middleware {
 
 				return
 			}
+			userID := domain_user.UserID(rawUserID)
 
 			user, err := cache.GetOrLoad(ctx, userID, func(ctx context.Context) (domain_user.User, error) {
 				return loader.GetByID(ctx, userID)

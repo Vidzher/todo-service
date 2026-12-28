@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/Vidzher/todo-service/internal/core/domain/task"
+	"github.com/Vidzher/todo-service/internal/core/domain/user"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -40,7 +41,7 @@ func (_m *MockTaskRepository) EXPECT() *MockTaskRepository_Expecter {
 }
 
 // DueTime provides a mock function for the type MockTaskRepository
-func (_mock *MockTaskRepository) DueTime(ctx context.Context, userID int, from time.Time, to time.Time) ([]domain_task.Task, error) {
+func (_mock *MockTaskRepository) DueTime(ctx context.Context, userID domain_user.UserID, from time.Time, to time.Time) ([]domain_task.Task, error) {
 	ret := _mock.Called(ctx, userID, from, to)
 
 	if len(ret) == 0 {
@@ -49,17 +50,17 @@ func (_mock *MockTaskRepository) DueTime(ctx context.Context, userID int, from t
 
 	var r0 []domain_task.Task
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int, time.Time, time.Time) ([]domain_task.Task, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain_user.UserID, time.Time, time.Time) ([]domain_task.Task, error)); ok {
 		return returnFunc(ctx, userID, from, to)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int, time.Time, time.Time) []domain_task.Task); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain_user.UserID, time.Time, time.Time) []domain_task.Task); ok {
 		r0 = returnFunc(ctx, userID, from, to)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]domain_task.Task)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int, time.Time, time.Time) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(context.Context, domain_user.UserID, time.Time, time.Time) error); ok {
 		r1 = returnFunc(ctx, userID, from, to)
 	} else {
 		r1 = ret.Error(1)
@@ -74,22 +75,22 @@ type MockTaskRepository_DueTime_Call struct {
 
 // DueTime is a helper method to define mock.On call
 //   - ctx context.Context
-//   - userID int
+//   - userID domain_user.UserID
 //   - from time.Time
 //   - to time.Time
 func (_e *MockTaskRepository_Expecter) DueTime(ctx any, userID any, from any, to any) *MockTaskRepository_DueTime_Call {
 	return &MockTaskRepository_DueTime_Call{Call: _e.mock.On("DueTime", ctx, userID, from, to)}
 }
 
-func (_c *MockTaskRepository_DueTime_Call) Run(run func(ctx context.Context, userID int, from time.Time, to time.Time)) *MockTaskRepository_DueTime_Call {
+func (_c *MockTaskRepository_DueTime_Call) Run(run func(ctx context.Context, userID domain_user.UserID, from time.Time, to time.Time)) *MockTaskRepository_DueTime_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 int
+		var arg1 domain_user.UserID
 		if args[1] != nil {
-			arg1 = args[1].(int)
+			arg1 = args[1].(domain_user.UserID)
 		}
 		var arg2 time.Time
 		if args[2] != nil {
@@ -114,7 +115,7 @@ func (_c *MockTaskRepository_DueTime_Call) Return(tasks []domain_task.Task, err 
 	return _c
 }
 
-func (_c *MockTaskRepository_DueTime_Call) RunAndReturn(run func(ctx context.Context, userID int, from time.Time, to time.Time) ([]domain_task.Task, error)) *MockTaskRepository_DueTime_Call {
+func (_c *MockTaskRepository_DueTime_Call) RunAndReturn(run func(ctx context.Context, userID domain_user.UserID, from time.Time, to time.Time) ([]domain_task.Task, error)) *MockTaskRepository_DueTime_Call {
 	_c.Call.Return(run)
 	return _c
 }

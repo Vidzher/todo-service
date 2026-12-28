@@ -8,6 +8,7 @@ import (
 	"os"
 
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
+	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	task_repository "github.com/Vidzher/todo-service/internal/features/task/repository"
 	"github.com/Vidzher/todo-service/internal/utils"
@@ -21,7 +22,7 @@ FILTER LIST: 7686KB			512KB
 */
 func (r *TaskRepository) List(
 	ctx context.Context,
-	userID int,
+	userID domain_user.UserID,
 	opts ...domain_task.ListOptions,
 ) ([]domain_task.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
