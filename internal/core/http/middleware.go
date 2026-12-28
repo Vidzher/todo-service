@@ -92,8 +92,23 @@ func Trace() Middleware {
 	}
 }
 
-func Panic() Middleware {
-	panic("not implemented")
+func Recover() Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			log := core_logger.FromContext(ctx)
+			rHandler := core_http_response.NewHTTPResponseHandler(w, log)
+
+			defer func() {
+				if p := recover(); p != nil {
+					rHandler.ErrorResponse(http.StatusInternalServerError, "unexpected panic", nil)
+					log.Logger.Panic("middleware panic", zap.Any("panic", p))
+				}
+			}()
+
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 func Auth(cache Cache[domain_user.UserID, domain_user.User], loader UserLoader) Middleware {
