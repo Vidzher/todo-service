@@ -101,8 +101,12 @@ func Recover() Middleware {
 
 			defer func() {
 				if p := recover(); p != nil {
-					rHandler.ErrorResponse(http.StatusInternalServerError, "unexpected panic", nil)
-					log.Logger.Panic("middleware panic", zap.Any("panic", p))
+					rHandler.ErrorResponse(
+						http.StatusInternalServerError,
+						http.StatusText(http.StatusInternalServerError),
+						nil,
+					)
+					log.Logger.Panic("recovered panic", zap.Any("panic", p))
 				}
 			}()
 

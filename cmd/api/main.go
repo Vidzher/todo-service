@@ -75,8 +75,8 @@ func main() {
 		logger,
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
-		core_http_middleware.CORS(),
 		core_http_middleware.Recover(),
+		core_http_middleware.CORS(),
 		core_http_middleware.Trace(),
 	)
 
