@@ -72,3 +72,8 @@ func (l *Logger) Close() {
 func (l *Logger) With(fields ...zap.Field) *Logger {
 	return &Logger{Logger: l.Logger.With(fields...), file: l.file}
 }
+
+func (l *Logger) Printf(s string, args ...interface{}) {
+	str := fmt.Sprintf("%v\n", s)
+	fmt.Printf(str, args...)
+}
