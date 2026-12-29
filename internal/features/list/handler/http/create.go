@@ -1,4 +1,4 @@
-package list_handler
+package list_handler_http
 
 import (
 	"encoding/json"
@@ -11,18 +11,18 @@ import (
 )
 
 type CreateListRequest struct {
-	Name string `json:"name" validate:"required"`
+	Name string `json:"name" validate:"required,min=1,max=50"`
 }
 
 func (h *ListHandler) Create(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 	userID := domain_user.FromContext(ctx).ID
-	responseHandler := core_http_response.NewHTTPResponseHandler(w, log)
+	rHandler := core_http_response.NewHTTPResponseHandler(w, log)
 
 	var req CreateListRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		responseHandler.ErrorResponse(
+		rHandler.ErrorResponse(
 			http.StatusInternalServerError,
 			"cannot decode json",
 			err,
@@ -30,11 +30,20 @@ func (h *ListHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	list := domain_list.NewList(req.Name)
+	if err := h.validateRequest(req); err != nil {
+		rHandler.ErrorResponse(
+			http.StatusBadRequest,
+			"validation error",
+			err,
+		)
+		return
+	}
+
+	list := domain_list.NewList(req.Name, userID)
 
 	list, err := h.lService.Create(ctx, list, userID)
 	if err != nil {
-		responseHandler.ErrorResponse(
+		rHandler.ErrorResponse(
 			http.StatusBadRequest,
 			"create list",
 			err,
@@ -42,5 +51,5 @@ func (h *ListHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responseHandler.JSONResponse(list, http.StatusCreated)
+	rHandler.JSONResponse(list, http.StatusCreated)
 }

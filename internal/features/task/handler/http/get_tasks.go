@@ -54,6 +54,7 @@ func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
 		}
 
 		responseHandler.ErrorResponse(http.StatusBadRequest, "get tasks", err)
+		return
 	}
 
 	responseHandler.JSONResponse(tasks, http.StatusOK)
