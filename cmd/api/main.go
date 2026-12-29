@@ -16,6 +16,9 @@ import (
 	core_pg "github.com/Vidzher/todo-service/internal/core/pg"
 	auth_handler_http "github.com/Vidzher/todo-service/internal/features/auth/handler/http"
 	auth_service "github.com/Vidzher/todo-service/internal/features/auth/service"
+	list_handler_http "github.com/Vidzher/todo-service/internal/features/list/handler/http"
+	list_repository_pg "github.com/Vidzher/todo-service/internal/features/list/repository/pg"
+	list_service "github.com/Vidzher/todo-service/internal/features/list/service"
 	notification_mailer "github.com/Vidzher/todo-service/internal/features/notification/mailer"
 	notification_service "github.com/Vidzher/todo-service/internal/features/notification/service"
 	task_repository_json "github.com/Vidzher/todo-service/internal/features/task/repository/json"
@@ -63,6 +66,10 @@ func main() {
 	authService := auth_service.NewAuthService(userRepo)
 	authHandler := auth_handler_http.NewAuthHandler(authService, validate)
 
+	listRepo := list_repository_pg.NewListRepository(pool)
+	listService := list_service.NewListService(listRepo)
+	listsHandler := list_handler_http.NewListHandler(listService, validate)
+
 	mailer := notification_mailer.NewMailer(cfg.Notifier.WorkersCount)
 	notificationService := notification_service.NewNotificationService(JSONStorage, mailer, logger)
 	_ = notificationService
@@ -86,7 +93,7 @@ func main() {
 	_ = authMiddleware
 
 	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
-	// apiVersionRouter.RegisterProtectedRoutes(authMiddleware, taskHTTPHandler.Routes()...)
+	apiVersionRouter.RegisterProtectedRoutes(authMiddleware, listsHandler.Routes()...)
 	apiVersionRouter.RegisterRoutes(authHandler.Routes()...)
 
 	httpServer.RegisterRouters(apiVersionRouter)
