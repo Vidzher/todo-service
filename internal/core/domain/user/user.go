@@ -12,10 +12,60 @@ func (uid UserID) ToString() string {
 	return string(rune(uid))
 }
 
+type RoleEnum int
+
+const (
+	Unspecified RoleEnum = iota
+	Viewer
+	Editor
+	Owner
+)
+
+type Role struct {
+	value RoleEnum
+}
+
+func NewPriority(value RoleEnum) Role {
+	switch value {
+	case Viewer:
+		return Role{value: Viewer}
+
+	case Editor:
+		return Role{value: Editor}
+
+	case Owner:
+		return Role{value: Owner}
+
+	default:
+		return Role{value: Unspecified}
+	}
+}
+
+func (r Role) Value() RoleEnum {
+	return r.value
+}
+
+func (r Role) IsValid() bool {
+	switch r.value {
+	case Viewer:
+		return true
+
+	case Editor:
+		return true
+
+	case Owner:
+		return true
+
+	default:
+		return false
+	}
+}
+
 type User struct {
-	ID    UserID
-	Name  string
-	Email string
+	ID     UserID
+	Name   string
+	Email  string
+	RoleID int
 }
 
 type contextKey string

@@ -2,15 +2,18 @@ package auth_handler_http
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"time"
 
+	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
 )
 
 type LoginRequest struct {
-	Email string `json:"email" validate:"required,email"`
+	Email    string `json:"email" validate:"required,email"`
+	Password string `json:"password" validate:"required,min=8,max=24"`
 }
 
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
@@ -37,8 +40,17 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := h.aService.Login(ctx, req.Email)
+	user, err := h.aService.Login(ctx, req.Email, req.Password)
 	if err != nil {
+		if errors.Is(err, core_errors.ErrNotFound) {
+			responseHandler.ErrorResponse(
+				http.StatusNotFound,
+				"user not found",
+				err,
+			)
+			return
+		}
+
 		responseHandler.ErrorResponse(
 			http.StatusBadRequest,
 			"invalid credentials",

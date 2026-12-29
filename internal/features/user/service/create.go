@@ -6,10 +6,10 @@ import (
 	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 )
 
-func (s *UserService) Create(ctx context.Context, name, email string) (domain_user.User, error) {
+func (s *UserService) Create(ctx context.Context, name, email, password string) (domain_user.User, error) {
 	rUser := domain_user.NewUserUninitialized(name, email)
 
-	user, err := s.uRepo.Create(ctx, rUser)
+	user, err := s.uRepo.Create(ctx, rUser, password)
 	if err != nil {
 		return domain_user.User{}, err
 	}
