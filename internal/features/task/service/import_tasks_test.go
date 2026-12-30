@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	domain_list "github.com/Vidzher/todo-service/internal/core/domain/list"
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
@@ -19,6 +20,7 @@ func TestImportTasks(t *testing.T) {
 	createdAt := time.Now()
 	deadline := createdAt.Add(1 * time.Hour)
 	userID := domain_user.UserID(1)
+	listID := domain_list.ListID(1)
 
 	tasks := []domain_task.Task{
 		{
@@ -71,13 +73,14 @@ func TestImportTasks(t *testing.T) {
 				repo.EXPECT().
 					Import(
 						mock.Anything,
+						listID,
 						userID,
 						mock.AnythingOfType("[]domain_task.Task"),
 					).
 					Return(c.expected, nil)
 			}
 
-			tasks, err := service.ImportTasks(ctx, userID, c.input)
+			tasks, err := service.ImportTasks(ctx, listID, userID, c.input)
 			require.ErrorIs(t, err, c.err)
 
 			require.Equal(t, c.expected, tasks)

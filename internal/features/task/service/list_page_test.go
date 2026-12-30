@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	domain_list "github.com/Vidzher/todo-service/internal/core/domain/list"
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
@@ -31,6 +32,7 @@ func TestListPage(t *testing.T) {
 	maxLimit := 10
 
 	userID := domain_user.UserID(1)
+	listID := domain_list.ListID(1)
 
 	tasksList := []domain_task.Task{
 		{
@@ -182,13 +184,16 @@ func TestListPage(t *testing.T) {
 			repo.EXPECT().
 				List(
 					mock.Anything,
+					listID,
 					userID,
-					mock.AnythingOfType("[]domain_task.ListOptions"),
+					c.pageParams.limit,
+					c.pageParams.offset,
 				).
 				Return(tasksList, nil)
 
 			res, err := service.ListPage(
 				context.Background(),
+				listID,
 				userID,
 				c.filterParams.col,
 				c.filterParams.sortdir,
@@ -217,6 +222,9 @@ func TestListPage(t *testing.T) {
 func BenchmarkListPage(b *testing.B) {
 	createdAt := time.Now()
 	deadline := createdAt.Add(1 * time.Hour)
+
+	userID := domain_user.UserID(1)
+	listID := domain_list.ListID(1)
 
 	tasksList := []domain_task.Task{
 		{
@@ -320,7 +328,10 @@ func BenchmarkListPage(b *testing.B) {
 	repo.EXPECT().
 		List(
 			mock.Anything,
-			mock.AnythingOfType("[]domain_task.ListOptions"),
+			mock.Anything,
+			mock.Anything,
+			mock.Anything,
+			mock.Anything,
 		).
 		Return(tasksList, nil)
 
@@ -328,7 +339,8 @@ func BenchmarkListPage(b *testing.B) {
 
 		_, _ = service.ListPage(
 			context.Background(),
-			0,
+			listID,
+			userID,
 			"",
 			"",
 			"",

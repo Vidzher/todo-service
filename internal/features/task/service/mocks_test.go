@@ -424,14 +424,8 @@ func (_c *MockTaskRepository_Import_Call) RunAndReturn(run func(ctx context.Cont
 }
 
 // List provides a mock function for the type MockTaskRepository
-func (_mock *MockTaskRepository) List(ctx context.Context, listID domain_list.ListID, userID domain_user.UserID, opts ...domain_task.ListOptions) ([]domain_task.Task, error) {
-	var tmpRet mock.Arguments
-	if len(opts) > 0 {
-		tmpRet = _mock.Called(ctx, listID, userID, opts)
-	} else {
-		tmpRet = _mock.Called(ctx, listID, userID)
-	}
-	ret := tmpRet
+func (_mock *MockTaskRepository) List(ctx context.Context, listID domain_list.ListID, userID domain_user.UserID, limit int, offset int) ([]domain_task.Task, error) {
+	ret := _mock.Called(ctx, listID, userID, limit, offset)
 
 	if len(ret) == 0 {
 		panic("no return value specified for List")
@@ -439,18 +433,18 @@ func (_mock *MockTaskRepository) List(ctx context.Context, listID domain_list.Li
 
 	var r0 []domain_task.Task
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, domain_list.ListID, domain_user.UserID, ...domain_task.ListOptions) ([]domain_task.Task, error)); ok {
-		return returnFunc(ctx, listID, userID, opts...)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain_list.ListID, domain_user.UserID, int, int) ([]domain_task.Task, error)); ok {
+		return returnFunc(ctx, listID, userID, limit, offset)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, domain_list.ListID, domain_user.UserID, ...domain_task.ListOptions) []domain_task.Task); ok {
-		r0 = returnFunc(ctx, listID, userID, opts...)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain_list.ListID, domain_user.UserID, int, int) []domain_task.Task); ok {
+		r0 = returnFunc(ctx, listID, userID, limit, offset)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]domain_task.Task)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, domain_list.ListID, domain_user.UserID, ...domain_task.ListOptions) error); ok {
-		r1 = returnFunc(ctx, listID, userID, opts...)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, domain_list.ListID, domain_user.UserID, int, int) error); ok {
+		r1 = returnFunc(ctx, listID, userID, limit, offset)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -466,13 +460,13 @@ type MockTaskRepository_List_Call struct {
 //   - ctx context.Context
 //   - listID domain_list.ListID
 //   - userID domain_user.UserID
-//   - opts ...domain_task.ListOptions
-func (_e *MockTaskRepository_Expecter) List(ctx any, listID any, userID any, opts ...any) *MockTaskRepository_List_Call {
-	return &MockTaskRepository_List_Call{Call: _e.mock.On("List",
-		append([]any{ctx, listID, userID}, opts...)...)}
+//   - limit int
+//   - offset int
+func (_e *MockTaskRepository_Expecter) List(ctx any, listID any, userID any, limit any, offset any) *MockTaskRepository_List_Call {
+	return &MockTaskRepository_List_Call{Call: _e.mock.On("List", ctx, listID, userID, limit, offset)}
 }
 
-func (_c *MockTaskRepository_List_Call) Run(run func(ctx context.Context, listID domain_list.ListID, userID domain_user.UserID, opts ...domain_task.ListOptions)) *MockTaskRepository_List_Call {
+func (_c *MockTaskRepository_List_Call) Run(run func(ctx context.Context, listID domain_list.ListID, userID domain_user.UserID, limit int, offset int)) *MockTaskRepository_List_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -486,17 +480,20 @@ func (_c *MockTaskRepository_List_Call) Run(run func(ctx context.Context, listID
 		if args[2] != nil {
 			arg2 = args[2].(domain_user.UserID)
 		}
-		var arg3 []domain_task.ListOptions
-		var variadicArgs []domain_task.ListOptions
-		if len(args) > 3 {
-			variadicArgs = args[3].([]domain_task.ListOptions)
+		var arg3 int
+		if args[3] != nil {
+			arg3 = args[3].(int)
 		}
-		arg3 = variadicArgs
+		var arg4 int
+		if args[4] != nil {
+			arg4 = args[4].(int)
+		}
 		run(
 			arg0,
 			arg1,
 			arg2,
-			arg3...,
+			arg3,
+			arg4,
 		)
 	})
 	return _c
@@ -507,7 +504,7 @@ func (_c *MockTaskRepository_List_Call) Return(tasks []domain_task.Task, err err
 	return _c
 }
 
-func (_c *MockTaskRepository_List_Call) RunAndReturn(run func(ctx context.Context, listID domain_list.ListID, userID domain_user.UserID, opts ...domain_task.ListOptions) ([]domain_task.Task, error)) *MockTaskRepository_List_Call {
+func (_c *MockTaskRepository_List_Call) RunAndReturn(run func(ctx context.Context, listID domain_list.ListID, userID domain_user.UserID, limit int, offset int) ([]domain_task.Task, error)) *MockTaskRepository_List_Call {
 	_c.Call.Return(run)
 	return _c
 }
