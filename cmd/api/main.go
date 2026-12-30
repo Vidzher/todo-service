@@ -19,9 +19,10 @@ import (
 	list_handler_http "github.com/Vidzher/todo-service/internal/features/list/handler/http"
 	list_repository_pg "github.com/Vidzher/todo-service/internal/features/list/repository/pg"
 	list_service "github.com/Vidzher/todo-service/internal/features/list/service"
-	notification_mailer "github.com/Vidzher/todo-service/internal/features/notification/mailer"
-	notification_service "github.com/Vidzher/todo-service/internal/features/notification/service"
-	task_repository_json "github.com/Vidzher/todo-service/internal/features/task/repository/json"
+	task_handler_http "github.com/Vidzher/todo-service/internal/features/task/handler/http"
+	task_importer "github.com/Vidzher/todo-service/internal/features/task/importer"
+	task_repository_pg "github.com/Vidzher/todo-service/internal/features/task/repository/pg"
+	task_service "github.com/Vidzher/todo-service/internal/features/task/service"
 	user_repository_pg "github.com/Vidzher/todo-service/internal/features/user/repository/pg"
 	user_service "github.com/Vidzher/todo-service/internal/features/user/service"
 	"github.com/Vidzher/todo-service/internal/profiling"
@@ -50,15 +51,11 @@ func main() {
 
 	validate := validator.New(validator.WithRequiredStructEnabled())
 
-	// tasksImporter := task_importer.NewTaskImporter(cfg.Importer.Limit, cfg.HTTP.OpTimeout)
+	tasksImporter := task_importer.NewTaskImporter(cfg.Importer.Limit, cfg.HTTP.OpTimeout)
 
-	JSONStorage := task_repository_json.NewTaskRepository(
-		cfg.HTTP.TasksPath,
-		cfg.HTTP.OpTimeout,
-		cfg.HTTP.CacheTTL,
-	)
-	// taskService := task_service.NewTaskService(JSONStorage, tasksImporter)
-	// taskHTTPHandler := task_handler_http.NewTaskHandler(taskService, validate)
+	taskRepo := task_repository_pg.NewTaskRepository(pool)
+	taskService := task_service.NewTaskService(taskRepo, tasksImporter)
+	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService, validate)
 
 	userRepo := user_repository_pg.NewUserRepository(pool)
 	userService := user_service.NewUserService(userRepo)
@@ -70,9 +67,9 @@ func main() {
 	listService := list_service.NewListService(listRepo)
 	listsHandler := list_handler_http.NewListHandler(listService, validate)
 
-	mailer := notification_mailer.NewMailer(cfg.Notifier.WorkersCount)
-	notificationService := notification_service.NewNotificationService(JSONStorage, mailer, logger)
-	_ = notificationService
+	// mailer := notification_mailer.NewMailer(cfg.Notifier.WorkersCount)
+	// notificationService := notification_service.NewNotificationService(taskRepo, mailer, logger)
+	// _ = notificationService
 
 	userCache := cache.NewCache[domain_user.UserID, domain_user.User](
 		cfg.HTTP.CacheTTL,
@@ -94,6 +91,7 @@ func main() {
 
 	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
 	apiVersionRouter.RegisterProtectedRoutes(authMiddleware, listsHandler.Routes()...)
+	apiVersionRouter.RegisterProtectedRoutes(authMiddleware, taskHTTPHandler.Routes()...)
 	apiVersionRouter.RegisterRoutes(authHandler.Routes()...)
 
 	httpServer.RegisterRouters(apiVersionRouter)

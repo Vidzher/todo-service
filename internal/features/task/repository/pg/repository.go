@@ -1,7 +1,13 @@
 package task_repository_pg
 
-type TaskRepository struct{}
+import (
+	core_pg "github.com/Vidzher/todo-service/internal/core/pg"
+)
 
-func NewTaskRepository() *TaskRepository {
-	return &TaskRepository{}
+type TaskRepository struct {
+	pool *core_pg.Pool
+}
+
+func NewTaskRepository(pool *core_pg.Pool) *TaskRepository {
+	return &TaskRepository{pool: pool}
 }

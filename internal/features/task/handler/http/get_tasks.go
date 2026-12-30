@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	domain_list "github.com/Vidzher/todo-service/internal/core/domain/list"
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
@@ -19,6 +20,16 @@ func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
 	logger := core_logger.FromContext(ctx)
 	userID := domain_user.FromContext(ctx).ID
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
+
+	listID, err := core_http_utils.GetIntPathValue(r, "listID")
+	if err != nil {
+		responseHandler.ErrorResponse(
+			http.StatusBadRequest,
+			"failed to get path values",
+			err,
+		)
+		return
+	}
 
 	col := core_http_utils.GetStringQueryParam(r, "col")
 	sortdir := core_http_utils.GetStringQueryParam(r, "sortdir")
@@ -42,7 +53,16 @@ func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tasks, err := h.tService.ListPage(ctx, userID, col, sortdir, cond, limit, offset)
+	tasks, err := h.tService.ListPage(
+		ctx,
+		domain_list.ListID(listID),
+		userID,
+		col,
+		sortdir,
+		cond,
+		limit,
+		offset,
+	)
 	if err != nil {
 		if !errors.Is(err, core_errors.ErrInvalidArgs) {
 			responseHandler.ErrorResponse(
