@@ -41,7 +41,7 @@ func (h *ListHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	list := domain_list.NewList(req.Name, userID)
 
-	list, err := h.lService.Create(ctx, list, userID)
+	list, err := h.lService.Create(ctx, list)
 	if err != nil {
 		rHandler.ErrorResponse(
 			http.StatusBadRequest,

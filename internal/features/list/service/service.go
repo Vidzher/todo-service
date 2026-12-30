@@ -15,7 +15,6 @@ type ListRepository interface {
 	Create(
 		ctx context.Context,
 		list domain_list.List,
-		ownerID domain_user.UserID,
 	) (domain_list.List, error)
 	FindOne(
 		ctx context.Context,
@@ -25,6 +24,7 @@ type ListRepository interface {
 	FindAll(
 		ctx context.Context,
 		userID domain_user.UserID,
+		limit, offset int,
 	) ([]domain_list.List, error)
 	Delete(
 		ctx context.Context,

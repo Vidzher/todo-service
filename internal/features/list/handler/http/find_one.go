@@ -16,9 +16,7 @@ func (h *ListHandler) FindOne(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 
-	// TODO: check is this user can get this list
 	userID := domain_user.FromContext(ctx).ID
-	_ = userID
 
 	rHandler := core_http_response.NewHTTPResponseHandler(w, log)
 
@@ -32,7 +30,7 @@ func (h *ListHandler) FindOne(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	list, err := h.lService.FindOne(ctx, domain_list.ListID(listID))
+	list, err := h.lService.FindOne(ctx, domain_list.ListID(listID), userID)
 	if err != nil {
 		var code int
 		if errors.Is(err, core_errors.ErrNotFound) {

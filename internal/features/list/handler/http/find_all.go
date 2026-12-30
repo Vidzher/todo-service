@@ -15,9 +15,7 @@ func (h *ListHandler) FindAll(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 
-	// TODO: return only available lists for user
-	userID := domain_user.FromContext(ctx)
-	_ = userID
+	userID := domain_user.FromContext(ctx).ID
 
 	rHandler := core_http_response.NewHTTPResponseHandler(w, log)
 
@@ -39,7 +37,7 @@ func (h *ListHandler) FindAll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	lists, err := h.lService.FindAll(ctx, limit, offset)
+	lists, err := h.lService.FindAll(ctx, userID, limit, offset)
 	if err != nil {
 		if !errors.Is(err, core_errors.ErrInvalidArgs) {
 			rHandler.ErrorResponse(

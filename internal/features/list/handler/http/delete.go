@@ -16,7 +16,6 @@ func (h *ListHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 
-	// TODO: check if user can delete this list
 	userID := domain_user.FromContext(ctx).ID
 	rHandler := core_http_response.NewHTTPResponseHandler(w, log)
 

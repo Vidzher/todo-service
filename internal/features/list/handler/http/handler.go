@@ -23,14 +23,15 @@ type ListService interface {
 	Create(
 		ctx context.Context,
 		list domain_list.List,
-		ownerID domain_user.UserID,
 	) (domain_list.List, error)
 	FindOne(
 		ctx context.Context,
 		listID domain_list.ListID,
+		userID domain_user.UserID,
 	) (domain_list.List, error)
 	FindAll(
 		ctx context.Context,
+		userID domain_user.UserID,
 		limit, offset int,
 	) (pagination.Page[domain_list.List], error)
 	Delete(
