@@ -18,8 +18,8 @@ type AuthHandler struct {
 }
 
 type AuthService interface {
-	Login(ctx context.Context, email string) (domain_user.User, error)
-	Register(ctx context.Context, name, email string) (domain_user.User, error)
+	Login(ctx context.Context, email, password string) (domain_user.User, error)
+	Register(ctx context.Context, name, email, password string) (domain_user.User, error)
 }
 
 func NewAuthHandler(aService AuthService, validator *validator.Validate) *AuthHandler {
@@ -30,12 +30,12 @@ func (h *AuthHandler) Routes() []core_http_server.Route {
 	return []core_http_server.Route{
 		{
 			Method:  http.MethodPost,
-			Path:    "/login",
+			Path:    "/auth/login",
 			Handler: h.Login,
 		},
 		{
 			Method:  http.MethodPost,
-			Path:    "/register",
+			Path:    "/auth/register",
 			Handler: h.Register,
 		},
 	}

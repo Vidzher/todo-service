@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	domain_list "github.com/Vidzher/todo-service/internal/core/domain/list"
 	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
 	core_http_response "github.com/Vidzher/todo-service/internal/core/http/response"
@@ -17,7 +18,7 @@ func (h *TaskHandler) DeleteTask(w http.ResponseWriter, r *http.Request) {
 	userID := domain_user.FromContext(ctx).ID
 	responseHandler := core_http_response.NewHTTPResponseHandler(w, logger)
 
-	taskID, err := core_http_utils.GetIntPathValue(r, "id")
+	listID, err := core_http_utils.GetIntPathValue(r, "listID")
 	if err != nil {
 		responseHandler.ErrorResponse(
 			http.StatusBadRequest,
@@ -27,7 +28,17 @@ func (h *TaskHandler) DeleteTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.tService.Delete(ctx, userID, taskID); err != nil {
+	taskID, err := core_http_utils.GetIntPathValue(r, "taskID")
+	if err != nil {
+		responseHandler.ErrorResponse(
+			http.StatusBadRequest,
+			"failed to get path values",
+			err,
+		)
+		return
+	}
+
+	if err := h.tService.Delete(ctx, domain_list.ListID(listID), userID, taskID); err != nil {
 		var code int
 		if errors.Is(err, core_errors.ErrNotFound) {
 			code = http.StatusNotFound

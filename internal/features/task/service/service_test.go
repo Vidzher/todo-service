@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/Vidzher/todo-service/internal/core/domain"
+	domain_list "github.com/Vidzher/todo-service/internal/core/domain/list"
 	domain_task "github.com/Vidzher/todo-service/internal/core/domain/task"
 	domain_user "github.com/Vidzher/todo-service/internal/core/domain/user"
 	core_errors "github.com/Vidzher/todo-service/internal/core/errors"
@@ -17,6 +18,7 @@ func TestAddTask(t *testing.T) {
 	createdAt := time.Now()
 	deadline := createdAt.Add(1 * time.Hour)
 	userID := domain_user.UserID(1)
+	listID := domain_list.ListID(1)
 
 	repo := NewMockTaskRepository(t)
 	service := NewTaskService(repo, nil)
@@ -70,11 +72,11 @@ func TestAddTask(t *testing.T) {
 
 			if c.err == nil {
 				repo.EXPECT().
-					Add(mock.Anything, userID, c.input).
+					Add(mock.Anything, listID, userID, c.input).
 					Return(c.expected, nil)
 			}
 
-			res, err := service.Add(context.Background(), userID, c.input)
+			res, err := service.Add(context.Background(), listID, userID, c.input)
 			require.ErrorIs(t, err, c.err)
 
 			require.Equal(t, c.expected, res)
@@ -84,6 +86,7 @@ func TestAddTask(t *testing.T) {
 
 func TestDoneTask(t *testing.T) {
 	userID := domain_user.UserID(1)
+	listID := domain_list.ListID(1)
 
 	repo := NewMockTaskRepository(t)
 	service := NewTaskService(repo, nil)
@@ -109,10 +112,10 @@ func TestDoneTask(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			repo.EXPECT().
-				Done(mock.Anything, userID, c.input).
+				Done(mock.Anything, listID, userID, c.input).
 				Return(c.err)
 
-			err := service.Done(context.Background(), userID, c.input)
+			err := service.Done(context.Background(), listID, userID, c.input)
 			require.ErrorIs(t, err, c.err)
 		})
 	}
@@ -120,6 +123,7 @@ func TestDoneTask(t *testing.T) {
 
 func TestDeleteTask(t *testing.T) {
 	userID := domain_user.UserID(1)
+	listID := domain_list.ListID(1)
 
 	repo := NewMockTaskRepository(t)
 	service := NewTaskService(repo, nil)
@@ -144,10 +148,10 @@ func TestDeleteTask(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			repo.EXPECT().
-				Delete(mock.Anything, userID, c.input).
+				Delete(mock.Anything, listID, userID, c.input).
 				Return(c.err)
 
-			err := service.Delete(context.Background(), userID, c.input)
+			err := service.Delete(context.Background(), listID, userID, c.input)
 			require.ErrorIs(t, err, c.err)
 		})
 	}

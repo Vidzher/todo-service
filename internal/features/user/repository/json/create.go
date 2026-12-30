@@ -10,7 +10,7 @@ import (
 	"github.com/Vidzher/todo-service/internal/utils"
 )
 
-func (r *UserRepository) Create(ctx context.Context, user domain_user.User) (domain_user.User, error) {
+func (r *UserRepository) Create(ctx context.Context, user domain_user.User, hash string) (domain_user.User, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.opTimeout)
 	defer cancel()
 

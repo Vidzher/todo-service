@@ -17,7 +17,7 @@ type UserHandler struct {
 }
 
 type UserService interface {
-	Create(ctx context.Context, name, email string) (domain_user.User, error)
+	Create(ctx context.Context, name, email, password string) (domain_user.User, error)
 	List(ctx context.Context, limit, offset int) (pagination.Page[domain_user.User], error)
 }
 

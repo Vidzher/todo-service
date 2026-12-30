@@ -39,3 +39,21 @@ func ToDomain(task TaskModel) domain_task.Task {
 		Priority:    domain_task.NewPriority(task.Priority),
 	}
 }
+
+func ToDomains(models []TaskModel) []domain_task.Task {
+	domains := make([]domain_task.Task, len(models))
+
+	for i, model := range models {
+		domains[i] = domain_task.Task{
+			ID:          model.ID,
+			Title:       model.Title,
+			IsCompleted: model.IsCompleted,
+			CreatedAt:   model.CreatedAt,
+			CompletedAt: model.CompletedAt,
+			Deadline:    domain_task.NewDeadline(model.Deadline),
+			Priority:    domain_task.NewPriority(model.Priority),
+		}
+	}
+
+	return domains
+}

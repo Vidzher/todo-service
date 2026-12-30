@@ -11,8 +11,9 @@ import (
 )
 
 type RegisterRequest struct {
-	Name  string `json:"name" validate:"required,min=3,max=20"`
-	Email string `json:"email" validate:"required,email"`
+	Name     string `json:"name" validate:"required,min=3,max=20"`
+	Email    string `json:"email" validate:"required,email"`
+	Password string `json:"password" validate:"required,min=8,max=24"`
 }
 
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
@@ -39,7 +40,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := h.aService.Register(ctx, req.Name, req.Email)
+	user, err := h.aService.Register(ctx, req.Name, req.Email, req.Password)
 	if err != nil {
 		if !errors.Is(err, core_errors.ErrInvalidArgs) {
 			responseHandler.ErrorResponse(

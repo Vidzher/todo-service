@@ -12,6 +12,7 @@ type Config struct {
 	Notifier notifier
 	Logger   logger
 	Importer importer
+	Pool     pool
 }
 
 type http struct {
@@ -37,6 +38,15 @@ type logger struct {
 
 type importer struct {
 	Limit int `envconfig:"IMPORTER_GROUP_LIMIT" required:"true"`
+}
+
+type pool struct {
+	User     string        `envconfig:"POSTGRES_USER" required:"true"`
+	Password string        `envconfig:"POSTGRES_PASSWORD" required:"true"`
+	Host     string        `envconfig:"POSTGRES_HOST" required:"true"`
+	Port     string        `envconfig:"POSTGRES_PORT" default:"5432"`
+	DBName   string        `envconfig:"POSTGRES_DB" required:"true"`
+	Timeout  time.Duration `envconfig:"POSTGRES_TIMEOUT" required:"true"`
 }
 
 func NewConfigMust() Config {

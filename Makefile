@@ -51,3 +51,27 @@ cpuprof:
 
 memprof:
 	(PPROF_TMPDIR=${PPROFDIR} go tool pprof -http :8082 -seconds 50 http://127.0.0.1:6060/debug/pprof/heap)
+
+
+migrate-create:
+	@if [ -z "$(seq)"]; then \
+  		echo "Отсутствует параметр seq. Пример: migrate-create seq=migration_name"; \
+		exit 1; \
+	fi; \
+
+	docker compose run --rm pg-migrate \
+		create \
+		-ext sql \
+		-dir /migrations \
+		-seq "$(seq)"
+
+migrate-action:
+	@if [ -z "$(action)" ]; then \
+		echo "Отсутствует параметр action. Пример: migrate-create action=up version=1"; \
+		exit 1; \
+	fi; \
+
+	docker compose run --rm pg-migrate \
+		-path /migrations \
+		-database postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable \
+		$(action) $(version)		

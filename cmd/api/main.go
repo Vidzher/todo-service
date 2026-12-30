@@ -13,16 +13,17 @@ import (
 	core_http_middleware "github.com/Vidzher/todo-service/internal/core/http"
 	core_http_server "github.com/Vidzher/todo-service/internal/core/http/server"
 	core_logger "github.com/Vidzher/todo-service/internal/core/logger"
+	core_pg "github.com/Vidzher/todo-service/internal/core/pg"
 	auth_handler_http "github.com/Vidzher/todo-service/internal/features/auth/handler/http"
 	auth_service "github.com/Vidzher/todo-service/internal/features/auth/service"
-	notification_mailer "github.com/Vidzher/todo-service/internal/features/notification/mailer"
-	notification_service "github.com/Vidzher/todo-service/internal/features/notification/service"
+	list_handler_http "github.com/Vidzher/todo-service/internal/features/list/handler/http"
+	list_repository_pg "github.com/Vidzher/todo-service/internal/features/list/repository/pg"
+	list_service "github.com/Vidzher/todo-service/internal/features/list/service"
 	task_handler_http "github.com/Vidzher/todo-service/internal/features/task/handler/http"
 	task_importer "github.com/Vidzher/todo-service/internal/features/task/importer"
-	task_repository_json "github.com/Vidzher/todo-service/internal/features/task/repository/json"
+	task_repository_pg "github.com/Vidzher/todo-service/internal/features/task/repository/pg"
 	task_service "github.com/Vidzher/todo-service/internal/features/task/service"
-	user_handler_http "github.com/Vidzher/todo-service/internal/features/user/handler/http"
-	user_repository_json "github.com/Vidzher/todo-service/internal/features/user/repository/json"
+	user_repository_pg "github.com/Vidzher/todo-service/internal/features/user/repository/pg"
 	user_service "github.com/Vidzher/todo-service/internal/features/user/service"
 	"github.com/Vidzher/todo-service/internal/profiling"
 	"github.com/go-playground/validator/v10"
@@ -42,28 +43,33 @@ func main() {
 	}
 	defer logger.Close()
 
+	pool, err := core_pg.NewPool(ctx, cfg)
+	if err != nil {
+		logger.Fatal("failed to init pg connection pool", zap.Error(err))
+	}
+	defer pool.Close()
+
 	validate := validator.New(validator.WithRequiredStructEnabled())
 
 	tasksImporter := task_importer.NewTaskImporter(cfg.Importer.Limit, cfg.HTTP.OpTimeout)
 
-	JSONStorage := task_repository_json.NewTaskRepository(
-		cfg.HTTP.TasksPath,
-		cfg.HTTP.OpTimeout,
-		cfg.HTTP.CacheTTL,
-	)
-	taskService := task_service.NewTaskService(JSONStorage, tasksImporter)
+	taskRepo := task_repository_pg.NewTaskRepository(pool)
+	taskService := task_service.NewTaskService(taskRepo, tasksImporter)
 	taskHTTPHandler := task_handler_http.NewTaskHandler(taskService, validate)
 
-	userJSONStorage := user_repository_json.NewUserRepository(cfg.HTTP.UsersPath, cfg.HTTP.OpTimeout)
-	userService := user_service.NewUserService(userJSONStorage)
-	userHTTPHandler := user_handler_http.NewUserHandler(userService, validate)
+	userRepo := user_repository_pg.NewUserRepository(pool)
+	userService := user_service.NewUserService(userRepo)
 
-	authService := auth_service.NewAuthService(userJSONStorage)
+	authService := auth_service.NewAuthService(userRepo)
 	authHandler := auth_handler_http.NewAuthHandler(authService, validate)
 
-	mailer := notification_mailer.NewMailer(cfg.Notifier.WorkersCount)
-	notificationService := notification_service.NewNotificationService(JSONStorage, mailer, logger)
-	_ = notificationService
+	listRepo := list_repository_pg.NewListRepository(pool)
+	listService := list_service.NewListService(listRepo)
+	listsHandler := list_handler_http.NewListHandler(listService, validate)
+
+	// mailer := notification_mailer.NewMailer(cfg.Notifier.WorkersCount)
+	// notificationService := notification_service.NewNotificationService(taskRepo, mailer, logger)
+	// _ = notificationService
 
 	userCache := cache.NewCache[domain_user.UserID, domain_user.User](
 		cfg.HTTP.CacheTTL,
@@ -75,15 +81,17 @@ func main() {
 		logger,
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
+		core_http_middleware.Recover(),
 		core_http_middleware.CORS(),
 		core_http_middleware.Trace(),
 	)
 
 	authMiddleware := core_http_middleware.Auth(userCache, userService)
+	_ = authMiddleware
 
 	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
+	apiVersionRouter.RegisterProtectedRoutes(authMiddleware, listsHandler.Routes()...)
 	apiVersionRouter.RegisterProtectedRoutes(authMiddleware, taskHTTPHandler.Routes()...)
-	apiVersionRouter.RegisterProtectedRoutes(authMiddleware, userHTTPHandler.Routes()...)
 	apiVersionRouter.RegisterRoutes(authHandler.Routes()...)
 
 	httpServer.RegisterRouters(apiVersionRouter)

@@ -11,8 +11,7 @@ type UserService struct {
 }
 
 type UserRepository interface {
-	Create(ctx context.Context, user domain_user.User) (domain_user.User, error)
-	List(ctx context.Context, limit, offset int) ([]domain_user.User, error)
+	Create(ctx context.Context, user domain_user.User, hash string) (domain_user.User, error)
 	GetByID(ctx context.Context, id domain_user.UserID) (domain_user.User, error)
 }
 
